@@ -1,8 +1,8 @@
 [Русский](README.md) · **English**
 
-# dtm_relay — Soty relay for OpenWrt
+# dtm_relay — Soty relay for OpenWrt and generic Linux
 
-`dtm_relay` is a LAN relay and tracker for Soty on an OpenWrt router. It accepts only opaque encrypted envelopes, keeps them for offline delivery, serves subscribers and answers tracker requests. Its WebSocket protocol is byte-compatible with `dtm_host`, so the app joins the router with the same `soty://host?...` invite it uses for an internet relay.
+`dtm_relay` is a LAN relay and tracker for Soty on an OpenWrt router or on generic Linux (Raspberry Pi, NAS, mini-PC). It accepts only opaque encrypted envelopes, keeps them for offline delivery, serves subscribers and answers tracker requests. Its WebSocket protocol is byte-compatible with `dtm_host`, so the app joins the router with the same `soty://host?...` invite it uses for an internet relay.
 
 The router is what makes the messenger work when there is no internet: devices on one LAN exchange messages through it without losing history when the sender goes offline.
 
@@ -25,6 +25,9 @@ VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 
 # LuCI panel only
 VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
+
+# Linux asset: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
+VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
 ```
 
 One package: `openwrt/build-ipk.sh mipsel_24kc` → `dist/dtm_relay_<version>-1_<arch>.ipk`. The package has no dependencies: the binary is static. The `.ipk` is a gzip-compressed tar (`debian-binary`, `control.tar.gz`, `data.tar.gz`), the format opkg reads on OpenWrt 24.10+; older releases should use the buildroot package, which lets OpenWrt produce its own format.
@@ -54,6 +57,31 @@ soty://host?addr=ws%3A%2F%2F192.168.1.1%3A3100%2Fws&pk=<ed25519>
 Send it to a contact or open it on a device. The app adds the relay from the deep link and subscribes to it. When `announce` is empty the init script substitutes the `br-lan` address (falling back to the UCI LAN address); the binary itself defaults to `ws://127.0.0.1:<port>/ws` when run by hand, so pass `--announce` for a LAN.
 
 The port listens on `0.0.0.0` but is meant for the local network; the OpenWrt `lan` zone accepts input by default, so a firewall rule is only needed after you tighten it. Do not forward `ws://` to the internet: a public relay must sit behind `wss://` (nginx), otherwise the path can be read and rewritten, even though envelope contents stay encrypted.
+
+## Generic Linux (systemd)
+
+The same relay installs on a Raspberry Pi, a NAS, a mini-PC, an old TV box or a thin client. The `dtm_relay_linux.tar.gz` release asset carries four static dependency-free binaries, the installer and the systemd unit:
+
+```sh
+tar -xzf dtm_relay_linux.tar.gz
+sha256sum -c SHA256SUMS
+sudo ./install-linux.sh
+```
+
+The installer detects the platform (`amd64`, `arm64`, `armv6`, `riscv64`), verifies SHA-256 **before** writing anything, creates the `dtm-relay` system user, installs the binary to `/usr/local/bin/dtm_relay`, writes `/etc/default/dtm_relay` and `/etc/systemd/system/dtm_relay.service`, then enables and restarts the unit.
+
+| What | Where |
+| --- | --- |
+| Ed25519 identity | `/var/lib/dtm-relay/identity` (0700, owned by `dtm-relay`) |
+| Settings | `/etc/default/dtm_relay` |
+| Unit | `/etc/systemd/system/dtm_relay.service` |
+| Status and invite | `systemctl status dtm_relay`, `journalctl -u dtm_relay \| grep 'soty://host'` |
+
+A reinstall keeps the identity and an already edited `/etc/default/dtm_relay`; `--force-config` rewrites the settings, `--uninstall` removes the service and keeps the identity, and only `--uninstall --purge` deletes it. `--root DIR` stages the whole install under a directory without root and without systemd, which is how `linux/install-linux_test.sh` tests it.
+
+`armv6` is the only 32-bit ARM build: Go always uses the softfp ABI on `linux/arm`, so one binary runs on armv6, armv7 and armv8l. `--federation --seed 'wss://…'` turns federation on and lands in the config's `EXTRA_ARGS`; by default the relay serves only its own network.
+
+A public relay here also sits behind `wss://`: the unit listens on `0.0.0.0:3100` without capabilities, and ports 80/443 belong to nginx. A journal disk (`--storage disk`) is mounted separately and its directory must be added to the unit's `ReadWritePaths=`, because `ProtectSystem=strict` makes the rest of the filesystem read-only.
 
 ## UCI options
 
@@ -131,6 +159,9 @@ The `luci-app-dtm-relay` package adds **Services → Soty relay** to LuCI: servi
 ```sh
 go test ./...
 python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
+
+# Linux asset: allowlist, ELF, version, installer tests, live /status
+../../scripts/verify_linux_tar.sh dist/dtm_relay_linux.tar.gz --version X.Y.Z+N
 ```
 
 `host_probe.py` performs the same handshake and key check the app does when adding a relay. For an end-to-end check with the app's real code (not just a Go client), use `../tool/interop_relay.dart`: it connects to a running relay, subscribes, publishes and receives an envelope built by `createEnvelopeForPubKey`, and checks presence, `PEER_LIST` and live delivery.

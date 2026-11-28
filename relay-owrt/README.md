@@ -1,8 +1,8 @@
 **Русский** · [English](README.en.md)
 
-# dtm_relay — релей Soty для OpenWrt
+# dtm_relay — релей Soty для OpenWrt и обычного Linux
 
-`dtm_relay` — это LAN-релей и трекер Soty для роутера с OpenWrt. Он принимает только непрозрачные зашифрованные конверты, хранит их для офлайн-доставки, отдаёт подписчикам и отвечает на запросы трекера. Протокол WebSocket побайтово совместим с `dtm_host`, поэтому приложение подключается к роутеру тем же приглашением `soty://host?...`, что и к интернет-релею.
+`dtm_relay` — это LAN-релей и трекер Soty для роутера с OpenWrt или обычного Linux (Raspberry Pi, NAS, mini-PC). Он принимает только непрозрачные зашифрованные конверты, хранит их для офлайн-доставки, отдаёт подписчикам и отвечает на запросы трекера. Протокол WebSocket побайтово совместим с `dtm_host`, поэтому приложение подключается к роутеру тем же приглашением `soty://host?...`, что и к интернет-релею.
 
 Роутер нужен, когда интернета нет: устройства в одной локальной сети обмениваются сообщениями через него, не теряя историю при уходе отправителя в офлайн.
 
@@ -25,6 +25,9 @@ VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 
 # только LuCI-панель
 VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
+
+# Linux-ассет: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
+VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
 ```
 
 Один пакет: `openwrt/build-ipk.sh mipsel_24kc` → `dist/dtm_relay_<version>-1_<arch>.ipk`. Зависимостей у пакета нет: бинарь статический. Формат `.ipk` — gzip-tar (`debian-binary`, `control.tar.gz`, `data.tar.gz`), как его читает opkg в OpenWrt 24.10+; на более старых релизах используйте buildroot-пакет (там формат собирает сама OpenWrt).
@@ -54,6 +57,31 @@ soty://host?addr=ws%3A%2F%2F192.168.1.1%3A3100%2Fws&pk=<ed25519>
 Его можно отправить контакту или открыть на устройстве. Приложение добавляет релей по deep link и подписывается на него. Если `announce` пуст, init-скрипт подставляет адрес `br-lan` (запасной вариант — адрес из UCI); при ручном запуске бинарь по умолчанию даёт `ws://127.0.0.1:<port>/ws`, поэтому для LAN укажите `--announce` явно.
 
 Порт слушается на `0.0.0.0`, но рассчитан на локальную сеть; зона `lan` в OpenWrt по умолчанию принимает входящие, отдельное правило нужно только если вы ужесточили firewall. Не пробрасывайте `ws://` в интернет: публичный релей должен быть за `wss://` (nginx), иначе трафик можно читать и подменять на пути, хотя содержимое конвертов всё равно зашифровано.
+
+## Обычный Linux (systemd)
+
+Тот же релей ставится на Raspberry Pi, NAS, mini-PC, старый ТВ-бокс или тонкий клиент. Релизный ассет `dtm_relay_linux.tar.gz` содержит четыре статических бинаря без зависимостей, установщик и systemd unit:
+
+```sh
+tar -xzf dtm_relay_linux.tar.gz
+sha256sum -c SHA256SUMS
+sudo ./install-linux.sh
+```
+
+Установщик сам определяет платформу (`amd64`, `arm64`, `armv6`, `riscv64`), сверяет SHA-256 **до** любой записи на диск, создаёт системного пользователя `dtm-relay`, ставит бинарь в `/usr/local/bin/dtm_relay`, пишет `/etc/default/dtm_relay` и `/etc/systemd/system/dtm_relay.service`, затем делает `enable` и `restart`.
+
+| Что | Где |
+| --- | --- |
+| Ключ Ed25519 | `/var/lib/dtm-relay/identity` (0700, владелец `dtm-relay`) |
+| Настройки | `/etc/default/dtm-relay` |
+| Unit | `/etc/systemd/system/dtm_relay.service` |
+| Статус и приглашение | `systemctl status dtm_relay`, `journalctl -u dtm_relay \| grep 'soty://host'` |
+
+Переустановка сохраняет ключ и уже отредактированный `/etc/default/dtm_relay`; `--force-config` перезаписывает настройки, `--uninstall` удаляет службу и оставляет ключ, и только `--uninstall --purge` его удаляет. `--root DIR` разворачивает всё в каталог без root и без systemd — так установщик тестируется в `linux/install-linux_test.sh`.
+
+`armv6` — единственная 32-битная ARM-сборка: Go на `linux/arm` всегда использует softfp ABI, поэтому один бинарь работает и на armv6, и на armv7, и на armv8l. `--federation --seed 'wss://…'` включает федерацию и попадает в `EXTRA_ARGS` конфига; по умолчанию релей обслуживает только свою сеть.
+
+Публичный релей и здесь ставится за `wss://`: unit слушает `0.0.0.0:3100` без capabilities, порт 80/443 — задача nginx. Диск для журнала (`--storage disk`) монтируется отдельно, и каталог нужно добавить в `ReadWritePaths=` юнита, потому что `ProtectSystem=strict` делает остальную файловую систему только для чтения.
 
 ## Настройки UCI
 
@@ -131,6 +159,9 @@ uci commit dtm_relay
 ```sh
 go test ./...
 python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
+
+# Linux-ассет: allowlist, ELF, версия, тесты установщика, живой /status
+../../scripts/verify_linux_tar.sh dist/dtm_relay_linux.tar.gz --version X.Y.Z+N
 ```
 
 `host_probe.py` выполняет тот же handshake и проверку ключа, что приложение при добавлении релея. Для сквозной проверки с настоящим кодом приложения (не только Go-клиентом) есть `../tool/interop_relay.dart`: он подключается к запущенному релею, подписывается, публикует и принимает конверт, созданный `createEnvelopeForPubKey`, и проверяет presence, `PEER_LIST` и live-доставку.
