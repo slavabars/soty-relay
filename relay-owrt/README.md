@@ -164,6 +164,8 @@ python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
 ../../scripts/verify_linux_tar.sh dist/dtm_relay_linux.tar.gz --version X.Y.Z+N
 ```
 
+`verify_linux_tar.sh` дополнительно запускает каждый бинарь: свой — напрямую, чужие — через `qemu-*-static`, если установлен `qemu-user-static`, и требует от `/status` `ok:true` и версию. Без qemu чужие архитектуры проверяются только по ELF и встроенной строке версии.
+
 `host_probe.py` выполняет тот же handshake и проверку ключа, что приложение при добавлении релея. Для сквозной проверки с настоящим кодом приложения (не только Go-клиентом) есть `../tool/interop_relay.dart`: он подключается к запущенному релею, подписывается, публикует и принимает конверт, созданный `createEnvelopeForPubKey`, и проверяет presence, `PEER_LIST` и live-доставку.
 
 ## Бекап перед тестом на роутере

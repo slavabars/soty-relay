@@ -164,6 +164,8 @@ python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
 ../../scripts/verify_linux_tar.sh dist/dtm_relay_linux.tar.gz --version X.Y.Z+N
 ```
 
+`verify_linux_tar.sh` also runs every binary: the host one directly, the others through `qemu-*-static` when `qemu-user-static` is installed, and requires `/status` to report `ok:true` and the version. Without qemu the foreign architectures are checked only by ELF machine and the embedded version string.
+
 `host_probe.py` performs the same handshake and key check the app does when adding a relay. For an end-to-end check with the app's real code (not just a Go client), use `../tool/interop_relay.dart`: it connects to a running relay, subscribes, publishes and receives an envelope built by `createEnvelopeForPubKey`, and checks presence, `PEER_LIST` and live delivery.
 
 ## Back up before a router test
