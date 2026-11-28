@@ -24,18 +24,20 @@ Environment=PATH_DIR=/tmp/dtm-relay
 Environment=EXTRA_ARGS=
 EnvironmentFile=-/etc/default/dtm-relay
 
-# ${ANNOUNCE} stays a single (possibly empty) argument on purpose: an empty
-# value must reach the binary as "", not vanish. $EXTRA_ARGS is split, which
-# is how --federation --seed <url> is added without a second unit file.
+# The --flag=${VAR} form is deliberate: systemd removes a standalone empty
+# expansion, so `--announce ${ANNOUNCE}` would make --announce swallow the
+# next flag when ANNOUNCE is empty. With `=` the empty value stays a value.
+# $EXTRA_ARGS is split on purpose, which is how --federation --seed <url>
+# is added without a second unit file; when empty it expands to no args.
 ExecStart=/usr/local/bin/dtm_relay \
-	--listen ${LISTEN} \
-	--port ${PORT} \
-	--announce ${ANNOUNCE} \
-	--identity ${IDENTITY} \
-	--retention-days ${RETENTION_DAYS} \
-	--max-connections ${MAX_CONNECTIONS} \
-	--storage ${STORAGE} \
-	--path ${PATH_DIR} \
+	--listen=${LISTEN} \
+	--port=${PORT} \
+	--announce=${ANNOUNCE} \
+	--identity=${IDENTITY} \
+	--retention-days=${RETENTION_DAYS} \
+	--max-connections=${MAX_CONNECTIONS} \
+	--storage=${STORAGE} \
+	--path=${PATH_DIR} \
 	$EXTRA_ARGS
 
 Restart=on-failure
