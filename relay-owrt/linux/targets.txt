@@ -1,0 +1,15 @@
+# Generic Linux platform -> Go target for the dtm_relay_linux.tar.gz asset.
+# Fields: platform (the name inside the tarball), GOARCH, GOARM. Use "-" for
+# an empty GOARM.
+#
+# GOARM=6 is the 32-bit ARM baseline: Go always uses the softfp ABI on
+# linux/arm, so one armv6 binary runs on armv6, armv7 and armv8l userlands.
+# That is why there is no separate armv7 target.
+#
+# Not listed on purpose: 386 (no 32-bit x86 relays left in 2026) and
+# mips64le (Loongson NAS, single case). mips/mipsel are covered by the
+# OpenWrt .ipk packages, not by this tarball.
+amd64	amd64	-
+arm64	arm64	-
+armv6	arm	6
+riscv64	riscv64	-

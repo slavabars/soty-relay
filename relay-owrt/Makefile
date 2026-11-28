@@ -2,7 +2,7 @@ VERSION ?= 0.1.0
 GO ?= go
 DIST ?= dist
 
-.PHONY: all build test vet ipk luci bundle clean
+.PHONY: all build test vet ipk luci bundle linux clean
 
 all: vet test build
 
@@ -24,6 +24,9 @@ luci:
 
 bundle:
 	VERSION=$(VERSION) ./openwrt/build-bundle.sh
+
+linux:
+	VERSION=$(VERSION) ./linux/build-linux-tar.sh
 
 clean:
 	rm -rf $(DIST)

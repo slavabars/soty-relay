@@ -1,0 +1,72 @@
+[Unit]
+Description=Soty LAN relay (dtm_relay)
+Documentation=https://github.com/slavabars/soty-relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dtm-relay
+Group=dtm-relay
+
+# Defaults. Every value can be overridden in /etc/default/dtm-relay, which
+# the installer writes. ANNOUNCE empty makes the binary fall back to
+# ws://<listen>:<port>/ws, which is only usable for loopback, so the
+# installer fills in the detected LAN address.
+Environment=LISTEN=0.0.0.0
+Environment=PORT=3100
+Environment=ANNOUNCE=
+Environment=IDENTITY=/var/lib/dtm-relay/identity
+Environment=RETENTION_DAYS=30
+Environment=MAX_CONNECTIONS=128
+Environment=STORAGE=memory
+Environment=PATH_DIR=/tmp/dtm-relay
+Environment=EXTRA_ARGS=
+EnvironmentFile=-/etc/default/dtm-relay
+
+# ${ANNOUNCE} stays a single (possibly empty) argument on purpose: an empty
+# value must reach the binary as "", not vanish. $EXTRA_ARGS is split, which
+# is how --federation --seed <url> is added without a second unit file.
+ExecStart=/usr/local/bin/dtm_relay \
+	--listen ${LISTEN} \
+	--port ${PORT} \
+	--announce ${ANNOUNCE} \
+	--identity ${IDENTITY} \
+	--retention-days ${RETENTION_DAYS} \
+	--max-connections ${MAX_CONNECTIONS} \
+	--storage ${STORAGE} \
+	--path ${PATH_DIR} \
+	$EXTRA_ARGS
+
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=4096
+
+# The identity seed lives in /var/lib/dtm-relay and must survive restarts.
+# systemd creates the directory with the right owner and mode.
+StateDirectory=dtm-relay
+StateDirectoryMode=0700
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+# Port 3100 needs no capability. Binding 80/443 is nginx's job; a public
+# relay terminates TLS in front of this service (see the repository README).
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
