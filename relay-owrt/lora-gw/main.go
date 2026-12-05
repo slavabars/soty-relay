@@ -26,12 +26,17 @@ transport. The device's console output is filtered out, and only framed
 protobuf messages reach the client. One client at a time.
 
 Options:
-  --device <path>        serial device (default /dev/ttyACM0)
+  --connection <usb|wifi> upstream type (default usb)
+  --device <path>        USB serial device (default /dev/ttyACM0)
   --baud <n>             nominal serial speed (default 115200)
-  --listen <addr>        bind address (default 0.0.0.0)
-  --port <port>          TCP port (default 4403)
+  --host <addr>          Meshtastic node address in wifi mode
+  --device-port <port>   Meshtastic TCP port in wifi mode (default 4403)
+  --listen <addr>        bind address for the local API (default 0.0.0.0)
+  --port <port>          local API port (default 4403)
+  --status-listen <addr> status listener address (default 127.0.0.1)
+  --status-port <port>   status port, 0 disables (default 4404)
   --max-frame <bytes>    largest accepted frame (default 4096)
-  --reconnect <duration> serial retry interval (default 2s)
+  --reconnect <duration> upstream retry interval (default 2s)
   --version              print the version and exit
 `
 
@@ -50,12 +55,17 @@ func run(args []string, stdout, stderr io.Writer) error {
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, usage) }
 
-	device := fs.String("device", "/dev/ttyACM0", "serial device")
+	connection := fs.String("connection", "usb", "upstream: usb or wifi")
+	device := fs.String("device", "/dev/ttyACM0", "USB serial device")
 	baud := fs.Int("baud", 115200, "nominal serial speed")
+	host := fs.String("host", "", "Meshtastic node address in wifi mode")
+	devicePort := fs.Int("device-port", 4403, "Meshtastic TCP port in wifi mode")
 	listen := fs.String("listen", "0.0.0.0", "bind address")
 	port := fs.Int("port", 4403, "TCP port")
+	statusListen := fs.String("status-listen", "127.0.0.1", "status bind address")
+	statusPort := fs.Int("status-port", 4404, "status port, 0 disables")
 	maxFrame := fs.Int("max-frame", defaultMaxFrameBytes, "largest accepted frame")
-	reconnect := fs.Duration("reconnect", defaultReconnectWait, "serial retry interval")
+	reconnect := fs.Duration("reconnect", defaultReconnectWait, "upstream retry interval")
 	showVersion := fs.Bool("version", false, "print the version and exit")
 
 	if err := fs.Parse(args); err != nil {
@@ -65,8 +75,20 @@ func run(args []string, stdout, stderr io.Writer) error {
 		_, _ = fmt.Fprintln(stdout, version)
 		return nil
 	}
+	if *connection != "usb" && *connection != "wifi" {
+		return fmt.Errorf("connection must be usb or wifi")
+	}
+	if *connection == "wifi" && *host == "" {
+		return fmt.Errorf("host is required in wifi mode")
+	}
 	if *port < 0 || *port > 65535 {
 		return fmt.Errorf("port %d is out of range", *port)
+	}
+	if *devicePort <= 0 || *devicePort > 65535 {
+		return fmt.Errorf("device-port %d is out of range", *devicePort)
+	}
+	if *statusPort < 0 || *statusPort > 65535 {
+		return fmt.Errorf("status-port %d is out of range", *statusPort)
 	}
 	if *maxFrame <= 0 || *maxFrame > maxWireFrame {
 		return fmt.Errorf("max-frame %d is out of range", *maxFrame)
@@ -80,12 +102,18 @@ func run(args []string, stdout, stderr io.Writer) error {
 
 	logger := log.New(stderr, "dtm_lora_gw: ", log.LstdFlags)
 	cfg := Config{
-		Device:    *device,
-		Baud:      *baud,
-		Listen:    *listen,
-		Port:      *port,
-		MaxFrame:  *maxFrame,
-		Reconnect: *reconnect,
+		Connection:   *connection,
+		Device:       *device,
+		Baud:         *baud,
+		Host:         *host,
+		DevicePort:   *devicePort,
+		Listen:       *listen,
+		Port:         *port,
+		StatusListen: *statusListen,
+		StatusPort:   *statusPort,
+		MaxFrame:     *maxFrame,
+		Reconnect:    *reconnect,
+		Version:      version,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

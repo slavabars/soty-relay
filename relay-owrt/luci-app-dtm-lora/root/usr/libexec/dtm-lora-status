@@ -1,0 +1,26 @@
+#!/bin/sh
+# Print dtm_lora_gw operational status as JSON. The LuCI page calls this fixed
+# helper through rpcd, so the browser never needs direct access to the status
+# port and the command line is not built from untrusted input. The helper never
+# reads envelope payloads or keys.
+
+port="$(uci -q get dtm_lora_gw.gw.status_port 2>/dev/null || true)"
+[ -n "$port" ] || port="$(uci -q get 'dtm_lora_gw.@lora_gw[0].status_port' 2>/dev/null || true)"
+case "$port" in
+	''|*[!0-9]*) port=4404 ;;
+esac
+if [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
+	port=4404
+fi
+
+listen="$(uci -q get dtm_lora_gw.gw.status_listen 2>/dev/null || true)"
+[ -n "$listen" ] || listen=127.0.0.1
+
+out="$(/bin/uclient-fetch -Y off -q -T 3 -O - \
+	"http://$listen:$port/status" 2>/dev/null)" || {
+	printf '{"ok":false,"upstream":false}\n'
+	exit 0
+}
+
+[ -n "$out" ] || out='{"ok":false,"upstream":false}'
+printf '%s\n' "$out"

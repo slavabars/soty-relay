@@ -10,23 +10,34 @@ STOP=10
 start_service() {
 	config_load dtm_lora_gw
 
-	local enabled device baud listen port max_frame reconnect
+	local enabled connection device baud host device_port
+	local listen port status_listen status_port max_frame reconnect
 	config_get_bool enabled gw enabled 1
 	[ "$enabled" = 1 ] || return 0
 
+	config_get connection gw connection "usb"
 	config_get device gw device "/dev/ttyACM0"
 	config_get baud gw baud 115200
+	config_get host gw host ""
+	config_get device_port gw device_port 4403
 	config_get listen gw listen "0.0.0.0"
 	config_get port gw port 4403
+	config_get status_listen gw status_listen "127.0.0.1"
+	config_get status_port gw status_port 4404
 	config_get max_frame gw max_frame 4096
 	config_get reconnect gw reconnect "2s"
 
 	procd_open_instance dtm_lora_gw
 	procd_set_param command /usr/bin/dtm_lora_gw \
+		--connection "$connection" \
 		--device "$device" \
 		--baud "$baud" \
+		--host "$host" \
+		--device-port "$device_port" \
 		--listen "$listen" \
 		--port "$port" \
+		--status-listen "$status_listen" \
+		--status-port "$status_port" \
 		--max-frame "$max_frame" \
 		--reconnect "$reconnect"
 	procd_set_param respawn 3600 5 5

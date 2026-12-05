@@ -1,0 +1,317 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-dtm-lora\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_CN\nPlural-Forms: nplurals=1; plural=0;\n"
+
+msgid "API listen address"
+msgstr "API 地址"
+
+msgid "API port"
+msgstr "API 端口"
+
+msgid "Allow outbound connections to seeded internet relays."
+msgstr "允许连接互联网上的种子中继。"
+
+msgid "Autostart"
+msgstr "开机自启"
+
+msgid "Back up the router before changing settings. The gateway does not store envelope payloads or keys."
+msgstr "更改设置前请备份路由器。网关不存储信封内容或密钥。"
+
+msgid "Bandwidth"
+msgstr "带宽"
+
+msgid "Baud rate"
+msgstr "波特率"
+
+msgid "Bytes in"
+msgstr "接收字节"
+
+msgid "Bytes out"
+msgstr "发送字节"
+
+msgid "Client"
+msgstr "客户端"
+
+msgid "Coding rate"
+msgstr "编码率"
+
+msgid "Command failed"
+msgstr "命令失败"
+
+msgid "Command failed: %s"
+msgstr "命令失败：%s"
+
+msgid "Configure the LoRa gateway and the LAN relay in one place."
+msgstr "在一个页面配置 LoRa 网关和局域网中继。"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connection"
+msgstr "连接"
+
+msgid "Connections"
+msgstr "连接"
+
+msgid "Delay before reopening the device or Wi-Fi link, for example 2s."
+msgstr "重新打开设备或 Wi-Fi 链接前的等待时间，例如 2s。"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Device port"
+msgstr "设备端口"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Disconnected"
+msgstr "未连接"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Endpoint"
+msgstr "端点"
+
+msgid "Envelopes"
+msgstr "信封"
+
+msgid "Errors"
+msgstr "错误"
+
+msgid "Expected a duration such as 2s"
+msgstr "请输入时长，例如 2s"
+
+msgid "Expected a host name or IP address"
+msgstr "请输入主机名或 IP"
+
+msgid "Expected an absolute path"
+msgstr "需要绝对路径"
+
+msgid "Federation"
+msgstr "联邦"
+
+msgid "Firmware"
+msgstr "固件"
+
+msgid "Frames in"
+msgstr "接收帧"
+
+msgid "Frames out"
+msgstr "发送帧"
+
+msgid "Gateway settings"
+msgstr "网关设置"
+
+msgid "Heltec"
+msgstr "Heltec"
+
+msgid "Hop limit"
+msgstr "跳数限制"
+
+msgid "Host"
+msgstr "主机"
+
+msgid "Important"
+msgstr "重要"
+
+msgid "Invalid seed: %s"
+msgstr "无效种子：%s"
+
+msgid "LAN address for the local Meshtastic API. Do not expose it to the internet."
+msgstr "本地 Meshtastic API 的局域网地址。不要暴露到互联网。"
+
+msgid "Largest accepted Meshtastic frame in bytes."
+msgstr "接受的最大 Meshtastic 帧（字节）。"
+
+msgid "Last error"
+msgstr "最后错误"
+
+msgid "Local /status port. Set 0 to disable the panel metrics."
+msgstr "本地 /status 端口。0 表示禁用面板指标。"
+
+msgid "Loopback address for the read-only /status endpoint used by this panel."
+msgstr "本面板只读 /status 的回环地址。"
+
+msgid "Max frame"
+msgstr "最大帧"
+
+msgid "Meshtastic LoRa gateway for Soty over USB or Wi-Fi."
+msgstr "Soty 的 Meshtastic LoRa 网关，支持 USB 或 Wi-Fi。"
+
+msgid "Meshtastic LoRa gateway. USB or Wi-Fi; the gateway only relays opaque Soty envelopes."
+msgstr "Meshtastic LoRa 网关。支持 USB 或 Wi-Fi；仅转发不透明的 Soty 信封。"
+
+msgid "Meshtastic TCP port on the node (usually 4403)."
+msgstr "节点的 Meshtastic TCP 端口（通常为 4403）。"
+
+msgid "Meshtastic node address when the gateway connects over Wi-Fi."
+msgstr "网关通过 Wi-Fi 连接时的 Meshtastic 节点地址。"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Model"
+msgstr "型号"
+
+msgid "No"
+msgstr "否"
+
+msgid "No device metadata yet."
+msgstr "尚未收到设备元数据。"
+
+msgid "Node"
+msgstr "节点"
+
+msgid "Nominal speed; USB CDC ignores it, a real UART does not."
+msgstr "标称速率；USB CDC 忽略它，真实 UART 不会。"
+
+msgid "Opens"
+msgstr "打开次数"
+
+msgid "Peers"
+msgstr "节点"
+
+msgid "Port the app connects to on the router."
+msgstr "应用在路由器上连接的端口。"
+
+msgid "Preset"
+msgstr "预设"
+
+msgid "Reconnect"
+msgstr "重连"
+
+msgid "Region"
+msgstr "地区"
+
+msgid "Relay enabled"
+msgstr "启用中继"
+
+msgid "Relay port"
+msgstr "中继端口"
+
+msgid "Relay settings"
+msgstr "中继设置"
+
+msgid "Relay status unavailable."
+msgstr "中继状态不可用。"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Seed addresses"
+msgstr "种子地址"
+
+msgid "Serial device for a Heltec V3/V4 connected to the router."
+msgstr "连接到路由器的 Heltec V3/V4 串口设备。"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "Service action completed: %s"
+msgstr "服务操作完成：%s"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Settings saved, but the gateway did not restart: %s"
+msgstr "设置已保存，但网关未重启：%s"
+
+msgid "Settings saved, but the relay did not restart: %s"
+msgstr "设置已保存，但中继未重启：%s"
+
+msgid "Settings saved; the gateway was restarted."
+msgstr "设置已保存；网关已重启。"
+
+msgid "Settings saved; the relay was restarted."
+msgstr "设置已保存；中继已重启。"
+
+msgid "Soty radio"
+msgstr "Soty 无线电"
+
+msgid "Soty radio and relay"
+msgstr "Soty 无线电和中继"
+
+msgid "Soty relay"
+msgstr "Soty 中继"
+
+msgid "Space-separated ws:// or wss:// URLs, optionally pinned with url|ed25519."
+msgstr "以空格分隔的 ws:// 或 wss:// URL，可用 url|ed25519 固定。"
+
+msgid "Spread factor"
+msgstr "扩频因子"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Start the gateway automatically when the router boots."
+msgstr "路由器启动时自动启动网关。"
+
+msgid "Start the gateway to see metrics."
+msgstr "启动网关以查看指标。"
+
+msgid "Start the relay automatically when the router boots."
+msgstr "路由器启动时自动启动中继。"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Status listen address"
+msgstr "状态监听地址"
+
+msgid "Status port"
+msgstr "状态端口"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "TX power"
+msgstr "发射功率"
+
+msgid "The LAN relay and tracker on the same router. Full settings are in the Soty relay panel."
+msgstr "同一路由器上的局域网中继和跟踪器。完整设置在中继面板中。"
+
+msgid "The router relay is configured in its own panel."
+msgstr "路由器中继在其面板中配置。"
+
+msgid "Traffic"
+msgstr "流量"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "USB device"
+msgstr "USB 设备"
+
+msgid "USB uses the Heltec attached to the router; Wi-Fi connects to the node TCP API."
+msgstr "USB 使用连接到路由器的 Heltec；Wi-Fi 连接到节点的 TCP API。"
+
+msgid "Upstream"
+msgstr "上游"
+
+msgid "Uptime"
+msgstr "运行时间"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "WebSocket port for /ws on the LAN."
+msgstr "局域网 /ws 的 WebSocket 端口。"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Yes"
+msgstr "是"

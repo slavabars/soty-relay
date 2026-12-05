@@ -1,0 +1,317 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-dtm-lora\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "API listen address"
+msgstr "Адрес API"
+
+msgid "API port"
+msgstr "Порт API"
+
+msgid "Allow outbound connections to seeded internet relays."
+msgstr "Разрешить исходящие соединения с seed-релеями в интернете."
+
+msgid "Autostart"
+msgstr "Автозапуск"
+
+msgid "Back up the router before changing settings. The gateway does not store envelope payloads or keys."
+msgstr "Сделайте бекап роутера перед изменением настроек. Шлюз не хранит содержимое конвертов и ключи."
+
+msgid "Bandwidth"
+msgstr "Полоса"
+
+msgid "Baud rate"
+msgstr "Скорость"
+
+msgid "Bytes in"
+msgstr "Байт принято"
+
+msgid "Bytes out"
+msgstr "Байт отправлено"
+
+msgid "Client"
+msgstr "Клиент"
+
+msgid "Coding rate"
+msgstr "Кодирование"
+
+msgid "Command failed"
+msgstr "Команда завершилась с ошибкой"
+
+msgid "Command failed: %s"
+msgstr "Команда не выполнена: %s"
+
+msgid "Configure the LoRa gateway and the LAN relay in one place."
+msgstr "Настройте LoRa-шлюз и LAN-релей в одном месте."
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Connection"
+msgstr "Подключение"
+
+msgid "Connections"
+msgstr "Соединения"
+
+msgid "Delay before reopening the device or Wi-Fi link, for example 2s."
+msgstr "Пауза перед повторным открытием устройства или Wi-Fi, например 2s."
+
+msgid "Device"
+msgstr "Устройство"
+
+msgid "Device port"
+msgstr "Порт устройства"
+
+msgid "Disabled"
+msgstr "Выключен"
+
+msgid "Disconnected"
+msgstr "Не подключено"
+
+msgid "Enabled"
+msgstr "Включён"
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Envelopes"
+msgstr "Конверты"
+
+msgid "Errors"
+msgstr "Ошибки"
+
+msgid "Expected a duration such as 2s"
+msgstr "Ожидается длительность, например 2s"
+
+msgid "Expected a host name or IP address"
+msgstr "Ожидается имя хоста или IP"
+
+msgid "Expected an absolute path"
+msgstr "Ожидается абсолютный путь"
+
+msgid "Federation"
+msgstr "Федерация"
+
+msgid "Firmware"
+msgstr "Прошивка"
+
+msgid "Frames in"
+msgstr "Кадров принято"
+
+msgid "Frames out"
+msgstr "Кадров отправлено"
+
+msgid "Gateway settings"
+msgstr "Настройки шлюза"
+
+msgid "Heltec"
+msgstr "Heltec"
+
+msgid "Hop limit"
+msgstr "Лимит прыжков"
+
+msgid "Host"
+msgstr "Хост"
+
+msgid "Important"
+msgstr "Важно"
+
+msgid "Invalid seed: %s"
+msgstr "Неверный seed: %s"
+
+msgid "LAN address for the local Meshtastic API. Do not expose it to the internet."
+msgstr "Адрес LAN для локального Meshtastic API. Не открывайте его в интернет."
+
+msgid "Largest accepted Meshtastic frame in bytes."
+msgstr "Максимальный принимаемый кадр Meshtastic в байтах."
+
+msgid "Last error"
+msgstr "Последняя ошибка"
+
+msgid "Local /status port. Set 0 to disable the panel metrics."
+msgstr "Локальный порт /status. 0 отключает метрики панели."
+
+msgid "Loopback address for the read-only /status endpoint used by this panel."
+msgstr "Loopback-адрес read-only /status для этой панели."
+
+msgid "Max frame"
+msgstr "Максимальный кадр"
+
+msgid "Meshtastic LoRa gateway for Soty over USB or Wi-Fi."
+msgstr "Meshtastic LoRa-шлюз для Soty по USB или Wi-Fi."
+
+msgid "Meshtastic LoRa gateway. USB or Wi-Fi; the gateway only relays opaque Soty envelopes."
+msgstr "Meshtastic LoRa-шлюз. USB или Wi-Fi; шлюз передаёт только непрозрачные конверты Soty."
+
+msgid "Meshtastic TCP port on the node (usually 4403)."
+msgstr "TCP-порт Meshtastic на узле (обычно 4403)."
+
+msgid "Meshtastic node address when the gateway connects over Wi-Fi."
+msgstr "Адрес узла Meshtastic для подключения по Wi-Fi."
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "Model"
+msgstr "Модель"
+
+msgid "No"
+msgstr "Нет"
+
+msgid "No device metadata yet."
+msgstr "Метаданные устройства ещё не получены."
+
+msgid "Node"
+msgstr "Узел"
+
+msgid "Nominal speed; USB CDC ignores it, a real UART does not."
+msgstr "Номинальная скорость; USB CDC её игнорирует, реальный UART — нет."
+
+msgid "Opens"
+msgstr "Открытий"
+
+msgid "Peers"
+msgstr "Пиры"
+
+msgid "Port the app connects to on the router."
+msgstr "Порт, к которому подключается приложение на роутере."
+
+msgid "Preset"
+msgstr "Пресет"
+
+msgid "Reconnect"
+msgstr "Переподключение"
+
+msgid "Region"
+msgstr "Регион"
+
+msgid "Relay enabled"
+msgstr "Релей включён"
+
+msgid "Relay port"
+msgstr "Порт релея"
+
+msgid "Relay settings"
+msgstr "Настройки релея"
+
+msgid "Relay status unavailable."
+msgstr "Статус релея недоступен."
+
+msgid "Restart"
+msgstr "Перезапустить"
+
+msgid "Role"
+msgstr "Роль"
+
+msgid "Running"
+msgstr "Работает"
+
+msgid "Seed addresses"
+msgstr "Seed-адреса"
+
+msgid "Serial device for a Heltec V3/V4 connected to the router."
+msgstr "Последовательное устройство Heltec V3/V4, подключённого к роутеру."
+
+msgid "Service"
+msgstr "Служба"
+
+msgid "Service action completed: %s"
+msgstr "Действие выполнено: %s"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Settings saved, but the gateway did not restart: %s"
+msgstr "Настройки сохранены, но шлюз не перезапустился: %s"
+
+msgid "Settings saved, but the relay did not restart: %s"
+msgstr "Настройки сохранены, но релей не перезапустился: %s"
+
+msgid "Settings saved; the gateway was restarted."
+msgstr "Настройки сохранены; шлюз перезапущен."
+
+msgid "Settings saved; the relay was restarted."
+msgstr "Настройки сохранены; релей перезапущен."
+
+msgid "Soty radio"
+msgstr "Радио Soty"
+
+msgid "Soty radio and relay"
+msgstr "Радио и релей Soty"
+
+msgid "Soty relay"
+msgstr "Релей Soty"
+
+msgid "Space-separated ws:// or wss:// URLs, optionally pinned with url|ed25519."
+msgstr "ws:// или wss:// URL через пробел, опционально с пином url|ed25519."
+
+msgid "Spread factor"
+msgstr "Spreading factor"
+
+msgid "Start"
+msgstr "Запустить"
+
+msgid "Start the gateway automatically when the router boots."
+msgstr "Запускать шлюз при загрузке роутера."
+
+msgid "Start the gateway to see metrics."
+msgstr "Запустите шлюз, чтобы увидеть метрики."
+
+msgid "Start the relay automatically when the router boots."
+msgstr "Запускать релей автоматически при загрузке роутера."
+
+msgid "State"
+msgstr "Состояние"
+
+msgid "Status listen address"
+msgstr "Адрес /status"
+
+msgid "Status port"
+msgstr "Порт /status"
+
+msgid "Stop"
+msgstr "Остановить"
+
+msgid "Stopped"
+msgstr "Остановлен"
+
+msgid "TX power"
+msgstr "Мощность TX"
+
+msgid "The LAN relay and tracker on the same router. Full settings are in the Soty relay panel."
+msgstr "LAN-релей и трекер на том же роутере. Полные настройки — в панели Soty relay."
+
+msgid "The router relay is configured in its own panel."
+msgstr "Релей роутера настраивается в отдельной панели."
+
+msgid "Traffic"
+msgstr "Трафик"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "USB device"
+msgstr "USB-устройство"
+
+msgid "USB uses the Heltec attached to the router; Wi-Fi connects to the node TCP API."
+msgstr "USB — Heltec подключён к роутеру; Wi-Fi — шлюз подключается к TCP API узла."
+
+msgid "Upstream"
+msgstr "Верхний канал"
+
+msgid "Uptime"
+msgstr "Время работы"
+
+msgid "Version"
+msgstr "Версия"
+
+msgid "WebSocket port for /ws on the LAN."
+msgstr "WebSocket-порт для /ws в LAN."
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Yes"
+msgstr "Да"

@@ -1,0 +1,52 @@
+[Русский](README.md) · **English**
+
+# luci-app-dtm-lora — Soty LoRa gateway panel
+
+`luci-app-dtm-lora` is the noarch LuCI package for `dtm_lora_gw`. It shows the Meshtastic node (Heltec V3/V4) state, frame and byte metrics, USB/Wi-Fi mode, model, firmware, region and preset, plus a LAN relay card for `dtm_relay`. The gateway and the core relay settings live on one page.
+
+## Install
+
+```sh
+opkg install dtm_lora_gw_<version>-1_<arch>.ipk
+opkg install luci-app-dtm-lora_<version>-1_all.ipk
+```
+
+Then open **LuCI → Services → Soty radio**. The full relay settings remain in **Soty relay**; the radio panel links to them and shows a short status.
+
+## Settings
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `1` | Start the gateway on boot |
+| `connection` | `usb` | `usb` for a Heltec attached to the router; `wifi` connects to the node TCP 4403 |
+| `device` | `/dev/ttyACM0` | Heltec V3/V4 serial device |
+| `baud` | `115200` | Nominal USB/UART speed |
+| `host` | empty | Meshtastic node address in Wi-Fi mode |
+| `device_port` | `4403` | Meshtastic TCP port |
+| `listen` | `0.0.0.0` | Local API address for the app |
+| `port` | `4403` | Local API port |
+| `status_listen` | `127.0.0.1` | Read-only `/status` address for the panel |
+| `status_port` | `4404` | `/status` port; `0` disables metrics |
+| `max_frame` | `4096` | Frame ceiling |
+| `reconnect` | `2s` | Reconnect delay |
+
+The panel also shows and saves `dtm_relay.relay.enabled`, `port`, `federation` and `seeds`. The full set is in the Soty relay panel.
+
+## Heltec V3/V4
+
+Both variants are supported: ESP32-S3 native USB (`303a:1001`), CP210x (`10c4:ea60`) and CH340 (`1a86:7523/55d4`). The panel takes the model from `my_info`/metadata (`HELTEC_V3` or `HELTEC_V4`), not only from the USB VID. In Wi-Fi mode the node must be on the same network and expose TCP 4403.
+
+## Security
+
+The gateway moves only opaque Soty envelopes and never stores keys or plaintext. `/status` listens on loopback and exposes device metrics only, never payloads. Do not forward `4403` to the internet: the Meshtastic API is unauthenticated. The panel never reads the relay Ed25519 seed.
+
+## Build
+
+```sh
+cd host/relay-owrt
+VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh all
+VERSION=X.Y.Z+N ./openwrt/build-lora-luci-ipk.sh
+VERSION=X.Y.Z+N ./openwrt/verify-lora-luci-ipk.sh
+```
+
+The LuCI package is a separate `.ipk`; it is not part of the six-package release bundle until the T-121 hardware tests.

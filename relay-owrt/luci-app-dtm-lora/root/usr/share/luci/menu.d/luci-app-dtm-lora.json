@@ -1,0 +1,33 @@
+{
+	"admin/services/dtm_lora": {
+		"title": "Soty radio",
+		"order": 61,
+		"action": {
+			"type": "view",
+			"path": "dtm_lora/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-dtm-lora" ],
+			"fs": {
+				"/usr/libexec/dtm-lora-status": "executable"
+			},
+			"uci": {
+				"dtm_lora_gw": true
+			}
+		}
+	},
+	"admin/services/dtm_lora/settings": {
+		"title": "Settings",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "dtm_lora/settings"
+		},
+		"depends": {
+			"acl": [ "luci-app-dtm-lora" ],
+			"uci": {
+				"dtm_lora_gw": true
+			}
+		}
+	}
+}

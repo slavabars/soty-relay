@@ -14,10 +14,11 @@ func newTestGateway(t *testing.T) (*Gateway, net.Conn) {
 
 	gwSide, devSide := net.Pipe()
 	gw := NewGateway(Config{
-		Device:    "fake",
-		Listen:    "127.0.0.1",
-		MaxFrame:  4096,
-		Reconnect: 20 * time.Millisecond,
+		Device:        "fake",
+		Listen:        "127.0.0.1",
+		MaxFrame:      4096,
+		Reconnect:     20 * time.Millisecond,
+		DisableConfig: true,
 	}, log.New(io.Discard, "", 0))
 	gw.open = func() (io.ReadWriteCloser, error) { return gwSide, nil }
 
