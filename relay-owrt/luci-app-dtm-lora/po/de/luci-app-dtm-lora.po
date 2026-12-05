@@ -208,6 +208,9 @@ msgstr "Rolle"
 msgid "Running"
 msgstr "Läuft"
 
+msgid "Save & Apply restarts the gateway and the relay."
+msgstr "„Speichern und anwenden“ startet Gateway und Relay neu."
+
 msgid "Seed addresses"
 msgstr "Seed-Adressen"
 
@@ -223,17 +226,11 @@ msgstr "Dienstaktion abgeschlossen: %s"
 msgid "Settings"
 msgstr "Einstellungen"
 
-msgid "Settings saved, but the gateway did not restart: %s"
-msgstr "Einstellungen gespeichert, aber das Gateway wurde nicht neu gestartet: %s"
+msgid "Settings saved, but a service did not restart: %s"
+msgstr "Einstellungen gespeichert, aber ein Dienst wurde nicht neu gestartet: %s"
 
-msgid "Settings saved, but the relay did not restart: %s"
-msgstr "Einstellungen gespeichert, aber das Relais wurde nicht neu gestartet: %s"
-
-msgid "Settings saved; the gateway was restarted."
-msgstr "Einstellungen gespeichert; das Gateway wurde neu gestartet."
-
-msgid "Settings saved; the relay was restarted."
-msgstr "Einstellungen gespeichert; das Relais wurde neu gestartet."
+msgid "Settings saved; the gateway and relay were restarted."
+msgstr "Einstellungen gespeichert; Gateway und Relay wurden neu gestartet."
 
 msgid "Soty radio"
 msgstr "Soty-Funk"

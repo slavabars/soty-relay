@@ -208,6 +208,9 @@ msgstr "Роль"
 msgid "Running"
 msgstr "Работает"
 
+msgid "Save & Apply restarts the gateway and the relay."
+msgstr "«Сохранить и применить» перезапускает шлюз и релей."
+
 msgid "Seed addresses"
 msgstr "Seed-адреса"
 
@@ -223,17 +226,11 @@ msgstr "Действие выполнено: %s"
 msgid "Settings"
 msgstr "Настройки"
 
-msgid "Settings saved, but the gateway did not restart: %s"
-msgstr "Настройки сохранены, но шлюз не перезапустился: %s"
+msgid "Settings saved, but a service did not restart: %s"
+msgstr "Настройки сохранены, но служба не перезапустилась: %s"
 
-msgid "Settings saved, but the relay did not restart: %s"
-msgstr "Настройки сохранены, но релей не перезапустился: %s"
-
-msgid "Settings saved; the gateway was restarted."
-msgstr "Настройки сохранены; шлюз перезапущен."
-
-msgid "Settings saved; the relay was restarted."
-msgstr "Настройки сохранены; релей перезапущен."
+msgid "Settings saved; the gateway and relay were restarted."
+msgstr "Настройки сохранены; шлюз и релей перезапущены."
 
 msgid "Soty radio"
 msgstr "Радио Soty"

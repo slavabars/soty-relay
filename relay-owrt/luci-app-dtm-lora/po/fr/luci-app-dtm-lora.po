@@ -208,6 +208,9 @@ msgstr "Rôle"
 msgid "Running"
 msgstr "En cours"
 
+msgid "Save & Apply restarts the gateway and the relay."
+msgstr "« Enregistrer et appliquer » redémarre la passerelle et le relais."
+
 msgid "Seed addresses"
 msgstr "Adresses seed"
 
@@ -223,17 +226,11 @@ msgstr "Action du service terminée : %s"
 msgid "Settings"
 msgstr "Paramètres"
 
-msgid "Settings saved, but the gateway did not restart: %s"
-msgstr "Réglages enregistrés, mais la passerelle n’a pas redémarré : %s"
+msgid "Settings saved, but a service did not restart: %s"
+msgstr "Réglages enregistrés, mais un service n’a pas redémarré : %s"
 
-msgid "Settings saved, but the relay did not restart: %s"
-msgstr "Paramètres enregistrés, mais le relais n'a pas redémarré : %s"
-
-msgid "Settings saved; the gateway was restarted."
-msgstr "Réglages enregistrés ; la passerelle a redémarré."
-
-msgid "Settings saved; the relay was restarted."
-msgstr "Paramètres enregistrés ; le relais a redémarré."
+msgid "Settings saved; the gateway and relay were restarted."
+msgstr "Réglages enregistrés ; la passerelle et le relais ont redémarré."
 
 msgid "Soty radio"
 msgstr "Radio Soty"

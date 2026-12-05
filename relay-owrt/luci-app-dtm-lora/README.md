@@ -30,7 +30,7 @@ opkg install luci-app-dtm-lora_<version>-1_all.ipk
 | `max_frame` | `4096` | Потолок кадра |
 | `reconnect` | `2s` | Пауза перед переподключением |
 
-Панель также показывает и сохраняет `dtm_relay.relay.enabled`, `port`, `federation` и `seeds`. Полный набор — в панели Soty relay.
+Панель также показывает и сохраняет `dtm_relay.relay.enabled`, `port`, `federation` и `seeds`. Полный набор — в панели Soty relay. Кнопка «Сохранить и применить» записывает оба конфига и перезапускает шлюз и релей; «Сохранить» только записывает.
 
 ## Heltec V3/V4
 

@@ -127,3 +127,17 @@ func contains(haystack, needle string) bool {
 	}
 	return false
 }
+
+func TestHardwareModelNamesCoverHeltecV3AndV4(t *testing.T) {
+	cases := map[uint64]string{
+		43:  "HELTEC_V3",
+		110: "HELTEC_V4",
+		132: "HELTEC_V4_R8",
+		999: "UNKNOWN_999",
+	}
+	for value, want := range cases {
+		if got := hardwareModelName(value); got != want {
+			t.Fatalf("hardwareModelName(%d) = %q, want %q", value, got, want)
+		}
+	}
+}

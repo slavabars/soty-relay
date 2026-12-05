@@ -131,21 +131,6 @@ return view.extend({
 			return validateDuration(value);
 		};
 
-		lora.handleSaveApply = function(ev, mode) {
-			return this.super('handleSaveApply', [ev, mode]).then(function() {
-				return callInitAction('dtm_lora_gw', 'restart').then(function(res) {
-					if (!res || res.result !== true)
-						throw new Error(_('Command failed'));
-				}).then(function() {
-					ui.addNotification(null,
-						E('p', _('Settings saved; the gateway was restarted.')), 'info');
-				}).catch(function(e) {
-					ui.addNotification(null,
-						E('p', _('Settings saved, but the gateway did not restart: %s').format(e.message)),
-						'warning');
-				});
-			});
-		};
 
 		var relay = new form.Map('dtm_relay', _('Soty relay'),
 			_('The LAN relay and tracker on the same router. Full settings are in the Soty relay panel.'));
@@ -177,31 +162,38 @@ return view.extend({
 			return validateSeeds(value);
 		};
 
-		relay.handleSaveApply = function(ev, mode) {
-			return this.super('handleSaveApply', [ev, mode]).then(function() {
-				return callInitAction('dtm_relay', 'restart').then(function(res) {
-					if (!res || res.result !== true)
-						throw new Error(_('Command failed'));
-				}).then(function() {
-					ui.addNotification(null,
-						E('p', _('Settings saved; the relay was restarted.')), 'info');
-				}).catch(function(e) {
-					ui.addNotification(null,
-						E('p', _('Settings saved, but the relay did not restart: %s').format(e.message)),
-						'warning');
-				});
-			});
-		};
 
 		return Promise.all([lora.render(), relay.render()]).then(function(nodes) {
 			return E('div', {}, [
 				E('h2', {}, _('Soty radio and relay')),
 				E('p', { 'class': 'cbi-section-descr' },
 					_('Configure the LoRa gateway and the LAN relay in one place.')),
+				E('p', { 'class': 'cbi-section-descr' },
+					_('Save & Apply restarts the gateway and the relay.')),
 				nodes[0],
-				E('h2', {}, _('Soty relay')),
 				nodes[1]
 			]);
+		});
+	},
+
+	handleSaveApply: function(ev, mode) {
+		return this.super('handleSaveApply', [ev, mode]).then(function() {
+			return Promise.all([
+				callInitAction('dtm_lora_gw', 'restart'),
+				callInitAction('dtm_relay', 'restart')
+			]);
+		}).then(function(results) {
+			for (var i = 0; i < results.length; i++) {
+				if (!results[i] || results[i].result !== true)
+					throw new Error(_('Command failed'));
+			}
+			ui.addNotification(null,
+				E('p', _('Settings saved; the gateway and relay were restarted.')),
+				'info');
+		}).catch(function(e) {
+			ui.addNotification(null,
+				E('p', _('Settings saved, but a service did not restart: %s').format(e.message)),
+				'warning');
 		});
 	}
 });

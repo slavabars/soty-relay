@@ -55,6 +55,7 @@ function makeRuntime(options) {
 	const notifications = [];
 	const optionsSeen = [];
 	const pollTimers = [];
+	const rpcCalls = [];
 	const status = options.status;
 	const relay = options.relay;
 
@@ -181,7 +182,13 @@ function makeRuntime(options) {
 		},
 		uci,
 		fs: fileApi,
-		rpc: { declare: () => (...args) => Promise.resolve({ result: true }) },
+		rpc: {
+			declare: (descriptor) => (...args) => {
+				rpcCalls.push({ object: descriptor.object,
+					method: descriptor.method, args });
+				return Promise.resolve({ result: true });
+			}
+		},
 		poll,
 		ui,
 		form,
@@ -190,7 +197,8 @@ function makeRuntime(options) {
 		window: { setTimeout: (fn) => fn() },
 		notifications,
 		optionsSeen,
-		pollTimers
+		pollTimers,
+		rpcCalls
 	};
 	return runtime;
 }
@@ -334,6 +342,15 @@ async function overviewWith(status, relay) {
 		'wss://soty.su/soty-ws|' + 'a'.repeat(64)), true);
 	assert.notStrictEqual(option('seeds')[0].validate('relay',
 		'http://soty.su'), true);
+
+	settings.super = () => Promise.resolve();
+	await settings.handleSaveApply(null, '0');
+	assert.deepStrictEqual(runtime.rpcCalls.map((call) => call.args[0]).sort(),
+		['dtm_lora_gw', 'dtm_relay'],
+		'Save & Apply must restart both services');
+	assert.ok(runtime.notifications.some((entry) =>
+		entry[2] === 'info' && /restarted/.test(textOf(entry[1]))),
+		'Save & Apply did not report the restarts');
 
 	process.stdout.write('PASS: LuCI views render with live-shaped status\n');
 })().catch((error) => {

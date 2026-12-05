@@ -208,6 +208,9 @@ msgstr "角色"
 msgid "Running"
 msgstr "运行中"
 
+msgid "Save & Apply restarts the gateway and the relay."
+msgstr "“保存并应用”会重启网关和中继。"
+
 msgid "Seed addresses"
 msgstr "种子地址"
 
@@ -223,17 +226,11 @@ msgstr "服务操作完成：%s"
 msgid "Settings"
 msgstr "设置"
 
-msgid "Settings saved, but the gateway did not restart: %s"
-msgstr "设置已保存，但网关未重启：%s"
+msgid "Settings saved, but a service did not restart: %s"
+msgstr "设置已保存，但服务未能重启：%s"
 
-msgid "Settings saved, but the relay did not restart: %s"
-msgstr "设置已保存，但中继未重启：%s"
-
-msgid "Settings saved; the gateway was restarted."
-msgstr "设置已保存；网关已重启。"
-
-msgid "Settings saved; the relay was restarted."
-msgstr "设置已保存；中继已重启。"
+msgid "Settings saved; the gateway and relay were restarted."
+msgstr "设置已保存；网关和中继已重启。"
 
 msgid "Soty radio"
 msgstr "Soty 无线电"

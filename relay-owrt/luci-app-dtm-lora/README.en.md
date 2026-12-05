@@ -30,7 +30,7 @@ Then open **LuCI → Services → Soty radio**. The full relay settings remain i
 | `max_frame` | `4096` | Frame ceiling |
 | `reconnect` | `2s` | Reconnect delay |
 
-The panel also shows and saves `dtm_relay.relay.enabled`, `port`, `federation` and `seeds`. The full set is in the Soty relay panel.
+The panel also shows and saves `dtm_relay.relay.enabled`, `port`, `federation` and `seeds`. The full set is in the Soty relay panel. Save & Apply writes both configs and restarts the gateway and the relay; Save only writes them.
 
 ## Heltec V3/V4
 

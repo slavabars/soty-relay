@@ -245,6 +245,10 @@ return view.extend({
 		return E('div', {}, cards);
 	},
 
+	handleSaveApply: null,
+	handleSave: null,
+	handleReset: null,
+
 	service: function(action) {
 		poll.stop();
 		return callInitAction('dtm_lora_gw', action).then(function(res) {

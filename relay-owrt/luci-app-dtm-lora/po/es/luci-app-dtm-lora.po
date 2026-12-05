@@ -208,6 +208,9 @@ msgstr "Rol"
 msgid "Running"
 msgstr "En ejecución"
 
+msgid "Save & Apply restarts the gateway and the relay."
+msgstr "«Guardar y aplicar» reinicia la puerta y el relé."
+
 msgid "Seed addresses"
 msgstr "Direcciones semilla"
 
@@ -223,17 +226,11 @@ msgstr "Acción del servicio completada: %s"
 msgid "Settings"
 msgstr "Ajustes"
 
-msgid "Settings saved, but the gateway did not restart: %s"
-msgstr "Ajustes guardados, pero la puerta no se reinició: %s"
+msgid "Settings saved, but a service did not restart: %s"
+msgstr "Ajustes guardados, pero un servicio no se reinició: %s"
 
-msgid "Settings saved, but the relay did not restart: %s"
-msgstr "Ajustes guardados, pero el relé no se reinició: %s"
-
-msgid "Settings saved; the gateway was restarted."
-msgstr "Ajustes guardados; la puerta se reinició."
-
-msgid "Settings saved; the relay was restarted."
-msgstr "Ajustes guardados; el relé se reinició."
+msgid "Settings saved; the gateway and relay were restarted."
+msgstr "Ajustes guardados; la puerta y el relé se reiniciaron."
 
 msgid "Soty radio"
 msgstr "Radio Soty"

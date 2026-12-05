@@ -124,22 +124,22 @@ return view.extend({
 			return validateSeeds(value);
 		};
 
-		m.handleSaveApply = function(ev, mode) {
-			return this.super('handleSaveApply', [ev, mode]).then(function() {
-				return callInitAction('dtm_relay', 'restart').then(function(res) {
-					if (!res || res.result !== true)
-						throw new Error(_('Command failed'));
-				}).then(function() {
-					ui.addNotification(null,
-						E('p', _('Settings saved; the relay was restarted.')), 'info');
-				}).catch(function(e) {
-					ui.addNotification(null,
-						E('p', _('Settings saved, but the relay did not restart: %s').format(e.message)),
-						'warning');
-				});
-			});
-		};
-
 		return m.render();
+	},
+
+	handleSaveApply: function(ev, mode) {
+		return this.super('handleSaveApply', [ev, mode]).then(function() {
+			return callInitAction('dtm_relay', 'restart').then(function(res) {
+				if (!res || res.result !== true)
+					throw new Error(_('Command failed'));
+			}).then(function() {
+				ui.addNotification(null,
+					E('p', _('Settings saved; the relay was restarted.')), 'info');
+			}).catch(function(e) {
+				ui.addNotification(null,
+					E('p', _('Settings saved, but the relay did not restart: %s').format(e.message)),
+					'warning');
+			});
+		});
 	}
 });
