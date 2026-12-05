@@ -50,3 +50,11 @@ VERSION=X.Y.Z+N ./openwrt/verify-lora-luci-ipk.sh
 ```
 
 Пакет LuCI — отдельный `.ipk`; в шестипакетный релизный bundle он не входит до аппаратных тестов T-121.
+
+## Проверка
+
+```sh
+node luci-app-dtm-lora/test/render.test.js
+```
+
+Тест поднимает обе страницы в Node с заглушками LuCI (`E`, `form`, `uci`, `fs`) на реальном ответе `/status` и падает, если страница не рендерится, теряет метрики Heltec или ломает валидаторы. `verify-lora-luci-ipk.sh` запускает его вместе с проверкой `.ipk`.

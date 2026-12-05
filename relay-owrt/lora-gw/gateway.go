@@ -16,6 +16,7 @@ const (
 	defaultClientQueue   = 64
 	clientWriteTimeout   = 15 * time.Second
 	defaultReconnectWait = 2 * time.Second
+	configAttempts       = 12
 )
 
 // Config is one gateway instance. Every field has a safe default in
@@ -319,10 +320,17 @@ func (g *Gateway) upstreamLoop(ctx context.Context) {
 func (g *Gateway) configLoop(ctx context.Context, s io.ReadWriteCloser) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
+	attempts := 0
 	for {
 		if g.stats.deviceKnown() {
+			g.log.Printf("device metadata received from %s", g.describe())
 			return
 		}
+		if attempts >= configAttempts {
+			g.log.Printf("device metadata: %s did not answer %d requests", g.describe(), attempts)
+			return
+		}
+		attempts++
 		id := uint32(time.Now().UnixNano() & 0x7FFFFFFF)
 		if id == 0 {
 			id = 1

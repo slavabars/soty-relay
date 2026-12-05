@@ -198,8 +198,9 @@ return view.extend({
 				deviceRows.push(metricRow(_('TX power'), '%s dBm'.format(device.txPower)));
 			if (device.role)
 				deviceRows.push(metricRow(_('Role'), device.role));
-			deviceRows.push(metricRow(_('Wi-Fi'), device.hasWifi ? _('Yes') : _('No')));
-			if (deviceRows.length === 1)
+			if (deviceRows.length > 0)
+				deviceRows.push(metricRow(_('Wi-Fi'), device.hasWifi ? _('Yes') : _('No')));
+			else
 				deviceRows.push(metricRow(_('Device'), _('No device metadata yet.')));
 			cards.push(metricCard(_('Heltec'), deviceRows));
 

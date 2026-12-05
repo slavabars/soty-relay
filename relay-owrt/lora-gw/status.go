@@ -234,7 +234,6 @@ func (s *gatewayStats) parseLoRa(payload []byte) {
 
 func (s *gatewayStats) parseMetadata(payload []byte) {
 	var firmware, model, role string
-	var hwModel uint64
 	var hasWifi bool
 	r := &pbReader{data: payload}
 	for r.more() {
@@ -266,7 +265,6 @@ func (s *gatewayStats) parseMetadata(payload []byte) {
 			if err != nil {
 				return
 			}
-			hwModel = value
 			model = hardwareModelName(value)
 		default:
 			if err := r.skip(wire); err != nil {
@@ -279,7 +277,6 @@ func (s *gatewayStats) parseMetadata(payload []byte) {
 	s.device.model = model
 	s.device.role = role
 	s.device.hasWifi = hasWifi
-	_ = hwModel
 	s.mu.Unlock()
 }
 

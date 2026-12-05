@@ -53,4 +53,7 @@ if find "$tmp/data" -type f | grep -qE '\.(po|db|env)$|host\.db|identity'; then
 	fail "package contains a forbidden file"
 fi
 
+command -v node >/dev/null 2>&1 || fail "node is required for the view render test"
+node "$ROOT/luci-app-dtm-lora/test/render.test.js" || fail "the views do not render"
+
 echo "PASS: luci-app-dtm-lora $VERSION"
