@@ -2,7 +2,7 @@ VERSION ?= 0.1.0
 GO ?= go
 DIST ?= dist
 
-.PHONY: all build test vet ipk luci bundle linux lora-gw lora-gw-ipk clean
+.PHONY: all build test vet ipk luci bundle linux lora-gw lora-gw-ipk lora-gw-check clean
 
 all: vet test build
 
@@ -25,6 +25,9 @@ ipk:
 
 lora-gw-ipk:
 	VERSION=$(VERSION) ./openwrt/build-lora-gw-ipk.sh all
+
+lora-gw-check:
+	VERSION=$(VERSION) ./openwrt/verify-lora-gw-ipk.sh
 
 luci:
 	VERSION=$(VERSION) ./openwrt/build-luci-ipk.sh

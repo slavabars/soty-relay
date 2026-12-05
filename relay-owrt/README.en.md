@@ -28,6 +28,7 @@ VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
 
 # LoRa gateway: USB Meshtastic -> TCP 4403 on the LAN
 VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+VERSION=X.Y.Z+N ./openwrt/verify-lora-gw-ipk.sh   # allowlist, ELF, version
 
 # Linux asset: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
 VERSION=X.Y.Z+N ./linux/build-linux-tar.sh

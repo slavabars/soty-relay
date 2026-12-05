@@ -28,6 +28,7 @@ VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
 
 # LoRa-шлюз: USB Meshtastic -> TCP 4403 на LAN
 VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+VERSION=X.Y.Z+N ./openwrt/verify-lora-gw-ipk.sh   # allowlist, ELF, версия
 
 # Linux-ассет: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
 VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
