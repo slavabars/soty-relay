@@ -52,9 +52,6 @@ msgstr "已连接"
 msgid "Connection"
 msgstr "连接"
 
-msgid "Connections"
-msgstr "连接"
-
 msgid "Delay before reopening the device or Wi-Fi link, for example 2s."
 msgstr "重新打开设备或 Wi-Fi 链接前的等待时间，例如 2s。"
 
@@ -75,9 +72,6 @@ msgstr "已启用"
 
 msgid "Endpoint"
 msgstr "端点"
-
-msgid "Envelopes"
-msgstr "信封"
 
 msgid "Errors"
 msgstr "错误"
@@ -169,14 +163,8 @@ msgstr "节点"
 msgid "Nominal speed; USB CDC ignores it, a real UART does not."
 msgstr "标称速率；USB CDC 忽略它，真实 UART 不会。"
 
-msgid "Open relay panel"
-msgstr "打开中继面板"
-
 msgid "Opens"
 msgstr "打开次数"
-
-msgid "Peers"
-msgstr "节点"
 
 msgid "Port the app connects to on the router."
 msgstr "应用在路由器上连接的端口。"
@@ -201,9 +189,6 @@ msgstr "中继端口"
 
 msgid "Relay settings"
 msgstr "中继设置"
-
-msgid "Relay status unavailable."
-msgstr "中继状态不可用。"
 
 msgid "Restart"
 msgstr "重启"
@@ -280,11 +265,8 @@ msgstr "已停止"
 msgid "TX power"
 msgstr "发射功率"
 
-msgid "The LAN relay and tracker on the same router. Full settings are in the Soty relay panel."
-msgstr "同一路由器上的局域网中继和跟踪器。完整设置在中继面板中。"
-
-msgid "The router relay is configured in its own panel."
-msgstr "路由器中继在其面板中配置。"
+msgid "The LAN relay and tracker on the same router. The form below covers the essentials; the full set is in /etc/config/dtm_relay."
+msgstr "同一路由器上的局域网中继和跟踪器。下方表单涵盖基本设置；完整选项见 /etc/config/dtm_relay。"
 
 msgid "Traffic"
 msgstr "流量"

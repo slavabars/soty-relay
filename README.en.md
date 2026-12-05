@@ -43,7 +43,7 @@ VERSION=1.7.20+38 ./openwrt/build-bundle.sh
 VERSION=1.7.20+38 ./openwrt/build-luci-ipk.sh   # LuCI panel only
 ```
 
-`dist/dtm_relay-<version>-ipk.tar.gz` contains five architecture packages, the noarch `luci-app-dtm-relay` package, `SHA256SUMS` and `README.txt`. Install, UCI and limits are in [`relay-owrt/README.en.md`](relay-owrt/README.en.md); Soty releases publish this bundle as `dtm_relay-X.Y.Z+N-ipk.tar.gz`.
+`dist/dtm_relay-<version>-ipk.tar.gz` contains `dtm_relay` and `dtm_lora_gw` packages for five architectures, the noarch `luci-app-dtm-relay` and `luci-app-dtm-lora` panels, `SHA256SUMS` and `README.txt`. Install, UCI and limits are in [`relay-owrt/README.en.md`](relay-owrt/README.en.md); Soty releases publish this bundle as `dtm_relay-X.Y.Z+N-ipk.tar.gz`.
 
 ## Security
 

@@ -2,7 +2,7 @@
 
 # luci-app-dtm-lora — панель LoRa-шлюза Soty
 
-`luci-app-dtm-lora` — noarch-пакет LuCI для `dtm_lora_gw`. Он показывает состояние Meshtastic-узла (Heltec V3/V4), метрики кадров и байт, режим USB/Wi-Fi, модель, прошивку, регион и пресет, а также карточку LAN-релея `dtm_relay`. Настройки в одном месте: шлюз и основные параметры релея.
+`luci-app-dtm-lora` — noarch-пакет LuCI для `dtm_lora_gw`. Он показывает состояние Meshtastic-узла (Heltec V3/V4), метрики кадров и байт, режим USB/Wi-Fi, модель, прошивку, регион и пресет. В настройках — шлюз и основные параметры LAN-релея.
 
 ## Установка
 
@@ -11,7 +11,7 @@ opkg install dtm_lora_gw_<version>-1_<arch>.ipk
 opkg install luci-app-dtm-lora_<version>-1_all.ipk
 ```
 
-После установки: **LuCI → Services → Soty radio**. Полные настройки релея остаются в **Soty relay**; панель радио ссылается на неё и показывает краткий статус.
+После установки: **LuCI → Services → Soty radio**. Полные настройки релея — в `/etc/config/dtm_relay` или в отдельной панели **Soty relay**, если она установлена; страница радио на неё не ссылается.
 
 ## Что настраивается
 
@@ -30,7 +30,7 @@ opkg install luci-app-dtm-lora_<version>-1_all.ipk
 | `max_frame` | `4096` | Потолок кадра |
 | `reconnect` | `2s` | Пауза перед переподключением |
 
-Панель также показывает и сохраняет `dtm_relay.relay.enabled`, `port`, `federation` и `seeds`. Полный набор — в панели Soty relay. Кнопка «Сохранить и применить» записывает оба конфига и перезапускает шлюз и релей; «Сохранить» только записывает.
+Форма также сохраняет `dtm_relay.relay.enabled`, `port`, `federation` и `seeds`. Полный набор — в `/etc/config/dtm_relay` или в панели Soty relay, если она установлена. Кнопка «Сохранить и применить» записывает оба конфига и перезапускает шлюз и релей; «Сохранить» только записывает.
 
 ## Heltec V3/V4
 
@@ -49,7 +49,7 @@ VERSION=X.Y.Z+N ./openwrt/build-lora-luci-ipk.sh
 VERSION=X.Y.Z+N ./openwrt/verify-lora-luci-ipk.sh
 ```
 
-Пакет LuCI — отдельный `.ipk`; в шестипакетный релизный bundle он не входит до аппаратных тестов T-121.
+Пакет LuCI входит в router bundle `dtm_relay-X.Y.Z+N-ipk.tar.gz` вместе с `dtm_lora_gw`; аппаратная проверка T-121 остаётся отдельной.
 
 ## Проверка
 

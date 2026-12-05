@@ -52,9 +52,6 @@ msgstr "Verbunden"
 msgid "Connection"
 msgstr "Verbindung"
 
-msgid "Connections"
-msgstr "Verbindungen"
-
 msgid "Delay before reopening the device or Wi-Fi link, for example 2s."
 msgstr "Wartezeit vor erneutem Öffnen des Geräts oder WLAN-Links, z. B. 2s."
 
@@ -75,9 +72,6 @@ msgstr "Aktiviert"
 
 msgid "Endpoint"
 msgstr "Endpunkt"
-
-msgid "Envelopes"
-msgstr "Umschläge"
 
 msgid "Errors"
 msgstr "Fehler"
@@ -169,14 +163,8 @@ msgstr "Knoten"
 msgid "Nominal speed; USB CDC ignores it, a real UART does not."
 msgstr "Nominelle Geschwindigkeit; USB-CDC ignoriert sie, ein echter UART nicht."
 
-msgid "Open relay panel"
-msgstr "Relay-Panel öffnen"
-
 msgid "Opens"
 msgstr "Öffnungen"
-
-msgid "Peers"
-msgstr "Peers"
 
 msgid "Port the app connects to on the router."
 msgstr "Port, mit dem sich die App am Router verbindet."
@@ -201,9 +189,6 @@ msgstr "Relay-Port"
 
 msgid "Relay settings"
 msgstr "Relais-Einstellungen"
-
-msgid "Relay status unavailable."
-msgstr "Relay-Status nicht verfügbar."
 
 msgid "Restart"
 msgstr "Neu starten"
@@ -280,11 +265,8 @@ msgstr "Gestoppt"
 msgid "TX power"
 msgstr "TX-Leistung"
 
-msgid "The LAN relay and tracker on the same router. Full settings are in the Soty relay panel."
-msgstr "LAN-Relay und Tracker auf demselben Router. Alle Einstellungen im Soty-Relay-Panel."
-
-msgid "The router relay is configured in its own panel."
-msgstr "Das Router-Relay wird im eigenen Panel konfiguriert."
+msgid "The LAN relay and tracker on the same router. The form below covers the essentials; the full set is in /etc/config/dtm_relay."
+msgstr "LAN-Relay und Tracker auf demselben Router. Das Formular deckt die Grundeinstellungen ab; alle Optionen stehen in /etc/config/dtm_relay."
 
 msgid "Traffic"
 msgstr "Verkehr"

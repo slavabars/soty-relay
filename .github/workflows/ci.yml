@@ -78,9 +78,32 @@ jobs:
         working-directory: host/relay-owrt
         run: go vet ./...
 
-      - name: Cross-build packages
+      # The same router bundle that is published in a release: five relay
+      # architectures, five dtm_lora_gw architectures and both LuCI panels.
+      - name: Cross-build router packages
         working-directory: host/relay-owrt
-        run: ./openwrt/build-ipk.sh all
+        env:
+          VERSION: 0.0.0+0
+        run: ./openwrt/build-bundle.sh
+
+      - name: Verify router packages
+        working-directory: host/relay-owrt
+        env:
+          VERSION: 0.0.0+0
+        run: |
+          ./openwrt/verify-lora-gw-ipk.sh
+          ./openwrt/verify-lora-luci-ipk.sh
+          ./openwrt/verify-bundle.sh "dist/dtm_relay-${VERSION}-ipk.tar.gz"
+
+      - name: Upload router packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: router-packages
+          path: |
+            host/relay-owrt/dist/*.ipk
+            host/relay-owrt/dist/dtm_relay-*-ipk.tar.gz
+          if-no-files-found: error
+          retention-days: 14
 
   secret-scan:
     name: secret scan

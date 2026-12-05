@@ -1,14 +1,13 @@
 {
 	"luci-app-dtm-lora": {
-		"description": "Grant access to the Soty LoRa gateway and its relay card",
+		"description": "Grant access to the Soty LoRa gateway and the relay settings",
 		"read": {
 			"uci": [ "dtm_lora_gw", "dtm_relay" ],
 			"ubus": {
 				"luci": [ "setInitAction" ]
 			},
 			"file": {
-				"/usr/libexec/dtm-lora-status": [ "exec" ],
-				"/usr/libexec/dtm-relay-status": [ "exec" ]
+				"/usr/libexec/dtm-lora-status": [ "exec" ]
 			}
 		},
 		"write": {

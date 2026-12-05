@@ -30,21 +30,6 @@ function getStatus() {
 	});
 }
 
-function getRelay() {
-	return fs.exec_direct('/usr/libexec/dtm-relay-status', [], 'text').then(function(res) {
-		var data;
-		try {
-			data = JSON.parse(res || '{}');
-		}
-		catch (e) {
-			return null;
-		}
-		return (data && typeof data === 'object') ? data : null;
-	}).catch(function() {
-		return null;
-	});
-}
-
 function formatUptime(seconds) {
 	var s = Number(seconds) || 0;
 	var days = Math.floor(s / 86400);
@@ -92,17 +77,13 @@ return view.extend({
 	load: function() {
 		return Promise.all([
 			getStatus(),
-			getRelay(),
-			uci.load('dtm_lora_gw'),
-			uci.load('dtm_relay')
+			uci.load('dtm_lora_gw')
 		]);
 	},
 
 	render: function(data) {
 		this.status = data[0] || { ok: false };
-		this.relay = data[1];
 		this.loraEnabled = uci.get('dtm_lora_gw', 'gw', 'enabled') !== '0';
-		this.relayEnabled = uci.get('dtm_relay', 'relay', 'enabled') !== '0';
 		var running = this.status.ok === true;
 		var self = this;
 
@@ -129,9 +110,8 @@ return view.extend({
 		]);
 
 		poll.add(L.bind(function() {
-			return Promise.all([ getStatus(), getRelay() ]).then(L.bind(function(values) {
-				this.status = values[0] || { ok: false };
-				this.relay = values[1];
+			return getStatus().then(L.bind(function(status) {
+				this.status = status || { ok: false };
 				var node = document.getElementById('dtm-lora-status');
 				if (node)
 					node.replaceChildren(this.renderStatus());
@@ -217,29 +197,6 @@ return view.extend({
 					_('Start the gateway to see metrics.'))
 			]));
 		}
-
-		var relay = this.relay;
-		var relayRows = [
-			metricRow(_('State'), relay && relay.version
-				? _('Running') : _('Stopped')),
-			metricRow(_('Autostart'), this.relayEnabled ? _('Enabled') : _('Disabled'))
-		];
-		if (relay && relay.version) {
-			relayRows.push(metricRow(_('Version'), relay.version));
-			relayRows.push(metricRow(_('Connections'), formatNumber(relay.connections)));
-			relayRows.push(metricRow(_('Envelopes'), formatNumber(relay.envelopes)));
-			relayRows.push(metricRow(_('Peers'), formatNumber(relay.peers)));
-		}
-		cards.push(E('div', { 'class': 'cbi-section' }, [
-			E('h3', {}, _('Soty relay')),
-			E('div', { 'class': 'table' }, [ E('table', { 'class': 'table' }, relayRows) ]),
-			E('p', { 'class': 'cbi-section-descr' },
-				relay ? _('The router relay is configured in its own panel.')
-					: _('Relay status unavailable.')),
-			E('a', {
-				'href': L.url('admin', 'services', 'dtm_relay', 'settings')
-			}, _('Open relay panel'))
-		]));
 
 		return E('div', {}, cards);
 	},

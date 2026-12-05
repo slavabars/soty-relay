@@ -20,7 +20,7 @@ make test          # go test ./...
 make               # vet + test + local binary in dist/
 make ipk           # .ipk for mipsel_24kc, mips_24kc, aarch64, armv7, x86_64
 
-# release bundle: 5 architectures + LuCI + SHA256SUMS + README.txt
+# release bundle: 5 relay architectures + 5 LoRa + 2 LuCI + SHA256SUMS + README.txt
 VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 
 # LuCI panel only
@@ -97,6 +97,7 @@ VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
 # all architectures: ./openwrt/build-lora-gw-ipk.sh all
 
 opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+opkg install luci-app-dtm-lora_X.Y.Z+N-1_all.ipk
 uci set dtm_lora_gw.gw.enabled='1'
 uci commit dtm_lora_gw
 /etc/init.d/dtm_lora_gw enable
@@ -110,7 +111,7 @@ meshtastic --host 192.168.1.1:4403 --info
 logread | grep dtm_lora_gw
 ```
 
-The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is not part of the six-package `dtm_relay-...` bundle yet; it ships as a separate `.ipk` until the T-121 hardware tests.
+The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is part of the `dtm_relay-X.Y.Z+N-ipk.tar.gz` router bundle together with `dtm_relay`; individual `.ipk` files are not attached to a release. Hardware validation in T-121 remains a separate task.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -213,6 +214,6 @@ Any test on a working router starts with a verified backup: `sysupgrade -b`, a c
 
 ## Not in this version
 
-- Media over radio and the gateway's `bridge` mode (`dtm_lora_gw`) are separate tasks; `modem` mode already builds and installs as a separate `.ipk`.
+- Media over radio and the gateway's `bridge` mode (`dtm_lora_gw`) are separate tasks; `modem` mode already builds and ships in the router bundle.
 - TLS termination on the router itself: `wss://` is an nginx concern, the relay stays on loopback.
 - A full replacement for a server-side `dtm_host`: the server host has SQLite, a Merkle audit trail and a larger connection ceiling; a router serves one LAN.

@@ -20,7 +20,7 @@ make test          # go test ./...
 make               # vet + test + локальный бинарь в dist/
 make ipk           # .ipk для mipsel_24kc, mips_24kc, aarch64, armv7, x86_64
 
-# релизный bundle: 5 архитектур + LuCI + SHA256SUMS + README.txt
+# релизный bundle: 5 архитектур relay + 5 LoRa + 2 LuCI + SHA256SUMS + README.txt
 VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 
 # только LuCI-панель
@@ -97,6 +97,7 @@ VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
 # все архитектуры: ./openwrt/build-lora-gw-ipk.sh all
 
 opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+opkg install luci-app-dtm-lora_X.Y.Z+N-1_all.ipk
 uci set dtm_lora_gw.gw.enabled='1'
 uci commit dtm_lora_gw
 /etc/init.d/dtm_lora_gw enable
@@ -110,7 +111,7 @@ meshtastic --host 192.168.1.1:4403 --info
 logread | grep dtm_lora_gw
 ```
 
-Шлюз держит `/dev/ttyACM0`, выкидывает текстовый консольный вывод Meshtastic и переоткрывает устройство после USB-reset. Одновременно обслуживается один клиент — как у самого Meshtastic-узла. Порт 4403 нельзя пробрасывать в интернет: API не аутентифицирован и позволяет менять настройки радио. Пакет пока не входит в шестипакетный bundle `dtm_relay-...`: он ставится отдельным `.ipk` до аппаратных тестов T-121.
+Шлюз держит `/dev/ttyACM0`, выкидывает текстовый консольный вывод Meshtastic и переоткрывает устройство после USB-reset. Одновременно обслуживается один клиент — как у самого Meshtastic-узла. Порт 4403 нельзя пробрасывать в интернет: API не аутентифицирован и позволяет менять настройки радио. Пакет входит в router bundle `dtm_relay-X.Y.Z+N-ipk.tar.gz` вместе с `dtm_relay`; отдельные `.ipk` в релиз не прикладываются. Аппаратная проверка T-121 остаётся отдельной.
 
 | Опция | По умолчанию | Что делает |
 | --- | --- | --- |
@@ -213,6 +214,6 @@ python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
 
 ## Что не входит в эту версию
 
-- Медиа по радио и режим `bridge` шлюза (`dtm_lora_gw`) — отдельные задачи; режим `modem` уже собирается и ставится отдельным `.ipk`.
+- Медиа по радио и режим `bridge` шлюза (`dtm_lora_gw`) — отдельные задачи; режим `modem` уже собирается и входит в router bundle.
 - TLS-терминация на самом роутере: `wss://` настраивается nginx, релей остаётся на loopback.
 - Полноценная замена `dtm_host` на сервере: у серверного хоста SQLite, Merkle-аудит и больший потолок соединений; роутер обслуживает одну LAN.

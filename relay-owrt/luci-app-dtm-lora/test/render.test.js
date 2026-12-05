@@ -57,7 +57,6 @@ function makeRuntime(options) {
 	const pollTimers = [];
 	const rpcCalls = [];
 	const status = options.status;
-	const relay = options.relay;
 
 	function E(tag, attrs, children) {
 		if (Array.isArray(tag))
@@ -88,11 +87,6 @@ function makeRuntime(options) {
 		exec_direct: (file) => {
 			if (file.indexOf('dtm-lora-status') >= 0)
 				return Promise.resolve(JSON.stringify(status));
-			if (file.indexOf('dtm-relay-status') >= 0) {
-				return relay === null
-					? Promise.reject(new Error('helper unavailable'))
-					: Promise.resolve(JSON.stringify(relay));
-			}
 			return Promise.reject(new Error('unexpected helper: ' + file));
 		}
 	};
@@ -245,15 +239,8 @@ const runningStatus = {
 	}
 };
 
-const relayStatus = {
-	version: '1.7.24+42',
-	connections: 2,
-	envelopes: 17,
-	peers: 3
-};
-
-async function overviewWith(status, relay) {
-	const runtime = makeRuntime({ status, relay });
+async function overviewWith(status) {
+	const runtime = makeRuntime({ status });
 	const view = loadView('overview', runtime);
 	const data = await view.load();
 	const node = view.render(data);
@@ -265,26 +252,29 @@ async function overviewWith(status, relay) {
 }
 
 (async function main() {
-	const running = await overviewWith(runningStatus, relayStatus);
+	const running = await overviewWith(runningStatus);
 	for (const expected of ['HELTEC_V4', '2.7.26.54e0d8d', 'EU_868',
 		'MEDIUM_FAST', '250 kHz', 'SF9', '4/5', '27 dBm', 'CLIENT',
 		'usb /dev/ttyACM0', 'Frames in', '1.7 KiB', 'Last error', 'EOF',
-		'1 h 2 min', 'Soty relay', 'Envelopes', 'Radio settings',
-		'Open relay panel']) {
+		'1 h 2 min', 'Radio settings']) {
 		assert.ok(running.text.indexOf(expected) >= 0,
 			'overview is missing "' + expected + '": ' + running.text);
 	}
 	assert.ok(running.text.indexOf('No device metadata yet.') < 0,
 		'overview claims missing metadata while the device is known');
+	for (const forbidden of ['Soty relay', 'Envelopes', 'Open relay panel',
+		'Relay status', 'dtm_relay']) {
+		assert.ok(running.text.indexOf(forbidden) < 0,
+			'overview still references the relay: ' + forbidden);
+	}
 	assert.strictEqual(running.runtime.pollTimers.length, 1,
 		'overview does not refresh metrics');
 	var renderedAgain = running.runtime.pollTimers[0][0]();
 	assert.ok(renderedAgain && typeof renderedAgain.then === 'function',
 		'poll callback is not awaitable');
 
-	const stopped = await overviewWith({ ok: false, upstream: false }, null);
-	for (const expected of ['Stopped', 'Start the gateway to see metrics.',
-		'Relay status unavailable.']) {
+	const stopped = await overviewWith({ ok: false, upstream: false });
+	for (const expected of ['Stopped', 'Start the gateway to see metrics.']) {
 		assert.ok(stopped.text.indexOf(expected) >= 0,
 			'stopped overview is missing "' + expected + '": ' + stopped.text);
 	}
@@ -295,13 +285,12 @@ async function overviewWith(status, relay) {
 		ok: true,
 		upstream: true,
 		device: {}
-	}, relayStatus);
+	});
 	assert.ok(emptyDevice.text.indexOf('No device metadata yet.') >= 0,
 		'an empty device card has no fallback: ' + emptyDevice.text);
 
 	const runtime = makeRuntime({
 		status: runningStatus,
-		relay: relayStatus,
 		uci: {
 			'dtm_lora_gw.gw.enabled': '1',
 			'dtm_relay.relay.enabled': '1',

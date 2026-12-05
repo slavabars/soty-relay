@@ -133,7 +133,7 @@ return view.extend({
 
 
 		var relay = new form.Map('dtm_relay', _('Soty relay'),
-			_('The LAN relay and tracker on the same router. Full settings are in the Soty relay panel.'));
+			_('The LAN relay and tracker on the same router. The form below covers the essentials; the full set is in /etc/config/dtm_relay.'));
 		var r = relay.section(form.NamedSection, 'relay', 'relay', _('Relay settings'));
 
 		o = r.option(form.Flag, 'enabled', _('Relay enabled'),
