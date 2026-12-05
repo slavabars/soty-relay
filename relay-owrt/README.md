@@ -26,6 +26,9 @@ VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 # только LuCI-панель
 VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
 
+# LoRa-шлюз: USB Meshtastic -> TCP 4403 на LAN
+VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+
 # Linux-ассет: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
 VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
 ```
@@ -82,6 +85,41 @@ sudo ./install-linux.sh
 `armv6` — единственная 32-битная ARM-сборка: Go на `linux/arm` всегда использует softfp ABI, поэтому один бинарь работает и на armv6, и на armv7, и на armv8l. `--federation --seed 'wss://…'` включает федерацию и попадает в `EXTRA_ARGS` конфига; по умолчанию релей обслуживает только свою сеть.
 
 Публичный релей и здесь ставится за `wss://`: unit слушает `0.0.0.0:3100` без capabilities, порт 80/443 — задача nginx. Диск для журнала (`--storage disk`) монтируется отдельно, и каталог нужно добавить в `ReadWritePaths=` юнита, потому что `ProtectSystem=strict` делает остальную файловую систему только для чтения.
+
+## LoRa-шлюз (dtm_lora_gw)
+
+`dtm_lora_gw` — отдельный пакет для OpenWrt: USB-узел Meshtastic (Heltec V4 и подобные) превращается в чистый TCP Stream API на LAN, как если бы у узла был включён Wi-Fi. Приложение подключается к `<router>:4403` тем же Meshtastic-клиентом, что и к Wi-Fi узлу; Soty-конверты идут opaque-байтами через `PRIVATE_APP`, шлюз не видит plaintext и не хранит ключи. Это не релей: конверты он не хранит и не пересылает.
+
+```sh
+cd host/relay-owrt
+VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+# все архитектуры: ./openwrt/build-lora-gw-ipk.sh all
+
+opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+uci set dtm_lora_gw.gw.enabled='1'
+uci commit dtm_lora_gw
+/etc/init.d/dtm_lora_gw enable
+/etc/init.d/dtm_lora_gw start
+```
+
+Проверка с ноутбука в той же LAN:
+
+```sh
+meshtastic --host 192.168.1.1:4403 --info
+logread | grep dtm_lora_gw
+```
+
+Шлюз держит `/dev/ttyACM0`, выкидывает текстовый консольный вывод Meshtastic и переоткрывает устройство после USB-reset. Одновременно обслуживается один клиент — как у самого Meshtastic-узла. Порт 4403 нельзя пробрасывать в интернет: API не аутентифицирован и позволяет менять настройки радио. Пакет пока не входит в шестипакетный bundle `dtm_relay-...`: он ставится отдельным `.ipk` до аппаратных тестов T-121.
+
+| Опция | По умолчанию | Что делает |
+| --- | --- | --- |
+| `enabled` | `1` | Запускать ли шлюз |
+| `device` | `/dev/ttyACM0` | Последовательное устройство Meshtastic |
+| `baud` | `115200` | Номинальная скорость; для USB CDC не важна |
+| `listen` | `0.0.0.0` | Адрес прослушивания; только LAN |
+| `port` | `4403` | TCP-порт Meshtastic Stream API |
+| `max_frame` | `4096` | Потолок одного кадра |
+| `reconnect` | `2s` | Пауза перед повторным открытием после USB-reset |
 
 ## Настройки UCI
 
@@ -174,6 +212,6 @@ python3 ../../scripts/host_probe.py ws://192.168.1.1:3100/ws <pinned-ed25519>
 
 ## Что не входит в эту версию
 
-- Медиа по радио и любые LoRa-функции — это отдельные задачи (`T-108`…`T-118`), шлюз `dtm_lora_gw` живёт отдельно.
+- Медиа по радио и режим `bridge` шлюза (`dtm_lora_gw`) — отдельные задачи; режим `modem` уже собирается и ставится отдельным `.ipk`.
 - TLS-терминация на самом роутере: `wss://` настраивается nginx, релей остаётся на loopback.
 - Полноценная замена `dtm_host` на сервере: у серверного хоста SQLite, Merkle-аудит и больший потолок соединений; роутер обслуживает одну LAN.

@@ -26,6 +26,9 @@ VERSION=X.Y.Z+N ./openwrt/build-bundle.sh
 # LuCI panel only
 VERSION=X.Y.Z+N ./openwrt/build-luci-ipk.sh
 
+# LoRa gateway: USB Meshtastic -> TCP 4403 on the LAN
+VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+
 # Linux asset: amd64, arm64, armv6, riscv64 + install-linux.sh + systemd
 VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
 ```
@@ -82,6 +85,41 @@ A reinstall keeps the identity and an already edited `/etc/default/dtm_relay`; `
 `armv6` is the only 32-bit ARM build: Go always uses the softfp ABI on `linux/arm`, so one binary runs on armv6, armv7 and armv8l. `--federation --seed 'wss://…'` turns federation on and lands in the config's `EXTRA_ARGS`; by default the relay serves only its own network.
 
 A public relay here also sits behind `wss://`: the unit listens on `0.0.0.0:3100` without capabilities, and ports 80/443 belong to nginx. A journal disk (`--storage disk`) is mounted separately and its directory must be added to the unit's `ReadWritePaths=`, because `ProtectSystem=strict` makes the rest of the filesystem read-only.
+
+## LoRa gateway (dtm_lora_gw)
+
+`dtm_lora_gw` is a separate OpenWrt package: a USB-attached Meshtastic node (Heltec V4 and similar) becomes a clean TCP Stream API on the LAN, as if the node had Wi-Fi enabled. The app connects to `<router>:4403` with the same Meshtastic client it uses for a Wi-Fi node; Soty envelopes travel as opaque `PRIVATE_APP` payloads, and the gateway never sees plaintext or keys. It is not a relay: it stores and forwards nothing.
+
+```sh
+cd host/relay-owrt
+VERSION=X.Y.Z+N ./openwrt/build-lora-gw-ipk.sh aarch64_cortex-a53
+# all architectures: ./openwrt/build-lora-gw-ipk.sh all
+
+opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+uci set dtm_lora_gw.gw.enabled='1'
+uci commit dtm_lora_gw
+/etc/init.d/dtm_lora_gw enable
+/etc/init.d/dtm_lora_gw start
+```
+
+Check it from a laptop in the same LAN:
+
+```sh
+meshtastic --host 192.168.1.1:4403 --info
+logread | grep dtm_lora_gw
+```
+
+The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is not part of the six-package `dtm_relay-...` bundle yet; it ships as a separate `.ipk` until the T-121 hardware tests.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `1` | Start the gateway |
+| `device` | `/dev/ttyACM0` | Meshtastic serial device |
+| `baud` | `115200` | Nominal speed; irrelevant for USB CDC |
+| `listen` | `0.0.0.0` | Listen address; LAN only |
+| `port` | `4403` | Meshtastic Stream API TCP port |
+| `max_frame` | `4096` | Largest accepted frame |
+| `reconnect` | `2s` | Retry delay after a USB reset |
 
 ## UCI options
 
@@ -174,6 +212,6 @@ Any test on a working router starts with a verified backup: `sysupgrade -b`, a c
 
 ## Not in this version
 
-- Media over radio and all LoRa features are separate tasks (`T-108`…`T-118`); the `dtm_lora_gw` gateway lives separately.
+- Media over radio and the gateway's `bridge` mode (`dtm_lora_gw`) are separate tasks; `modem` mode already builds and installs as a separate `.ipk`.
 - TLS termination on the router itself: `wss://` is an nginx concern, the relay stays on loopback.
 - A full replacement for a server-side `dtm_host`: the server host has SQLite, a Merkle audit trail and a larger connection ceiling; a router serves one LAN.
