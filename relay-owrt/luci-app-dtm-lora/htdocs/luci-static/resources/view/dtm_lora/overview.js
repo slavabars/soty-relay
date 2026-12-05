@@ -125,7 +125,7 @@ return view.extend({
 			E('a', {
 				'class': 'btn cbi-button',
 				'href': L.url('admin', 'services', 'dtm_lora', 'settings')
-			}, _('Settings'))
+			}, _('Radio settings'))
 		]);
 
 		poll.add(L.bind(function() {
@@ -239,7 +239,7 @@ return view.extend({
 			E('a', {
 				'class': 'btn cbi-button',
 				'href': L.url('admin', 'services', 'dtm_relay', 'settings')
-			}, _('Relay settings'))
+			}, _('Open relay panel'))
 		]));
 
 		return E('div', {}, cards);

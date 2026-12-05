@@ -269,7 +269,8 @@ async function overviewWith(status, relay) {
 	for (const expected of ['HELTEC_V4', '2.7.26.54e0d8d', 'EU_868',
 		'MEDIUM_FAST', '250 kHz', 'SF9', '4/5', '27 dBm', 'CLIENT',
 		'usb /dev/ttyACM0', 'Frames in', '1.7 KiB', 'Last error', 'EOF',
-		'1 h 2 min', 'Soty relay', 'Envelopes']) {
+		'1 h 2 min', 'Soty relay', 'Envelopes', 'Radio settings',
+		'Open relay panel']) {
 		assert.ok(running.text.indexOf(expected) >= 0,
 			'overview is missing "' + expected + '": ' + running.text);
 	}

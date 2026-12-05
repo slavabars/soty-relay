@@ -169,6 +169,9 @@ msgstr "Nodo"
 msgid "Nominal speed; USB CDC ignores it, a real UART does not."
 msgstr "Velocidad nominal; USB CDC la ignora, un UART real no."
 
+msgid "Open relay panel"
+msgstr "Abrir panel del relé"
+
 msgid "Opens"
 msgstr "Aperturas"
 
@@ -180,6 +183,9 @@ msgstr "Puerto al que se conecta la app en el router."
 
 msgid "Preset"
 msgstr "Preajuste"
+
+msgid "Radio settings"
+msgstr "Ajustes de radio"
 
 msgid "Reconnect"
 msgstr "Reconexión"
@@ -222,9 +228,6 @@ msgstr "Servicio"
 
 msgid "Service action completed: %s"
 msgstr "Acción del servicio completada: %s"
-
-msgid "Settings"
-msgstr "Ajustes"
 
 msgid "Settings saved, but a service did not restart: %s"
 msgstr "Ajustes guardados, pero un servicio no se reinició: %s"

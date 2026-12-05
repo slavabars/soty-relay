@@ -169,6 +169,9 @@ msgstr "节点"
 msgid "Nominal speed; USB CDC ignores it, a real UART does not."
 msgstr "标称速率；USB CDC 忽略它，真实 UART 不会。"
 
+msgid "Open relay panel"
+msgstr "打开中继面板"
+
 msgid "Opens"
 msgstr "打开次数"
 
@@ -180,6 +183,9 @@ msgstr "应用在路由器上连接的端口。"
 
 msgid "Preset"
 msgstr "预设"
+
+msgid "Radio settings"
+msgstr "无线电设置"
 
 msgid "Reconnect"
 msgstr "重连"
@@ -222,9 +228,6 @@ msgstr "服务"
 
 msgid "Service action completed: %s"
 msgstr "服务操作完成：%s"
-
-msgid "Settings"
-msgstr "设置"
 
 msgid "Settings saved, but a service did not restart: %s"
 msgstr "设置已保存，但服务未能重启：%s"
