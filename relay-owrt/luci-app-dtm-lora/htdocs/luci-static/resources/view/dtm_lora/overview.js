@@ -237,7 +237,6 @@ return view.extend({
 				relay ? _('The router relay is configured in its own panel.')
 					: _('Relay status unavailable.')),
 			E('a', {
-				'class': 'btn cbi-button',
 				'href': L.url('admin', 'services', 'dtm_relay', 'settings')
 			}, _('Open relay panel'))
 		]));
