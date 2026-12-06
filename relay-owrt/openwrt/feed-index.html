@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soty router packages</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f7f9; --fg: #1d2430; --muted: #5b6575; --card: #fff; --line: #dfe3ea; --accent: #2f6fed; --code: #f0f3f8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11151c; --fg: #e8edf5; --muted: #9aa6b8; --card: #171d27; --line: #2a3342; --accent: #7aa7ff; --code: #0d1117; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+h1 { font-size: 2.2rem; letter-spacing: -0.02em; margin: 0 0 8px; }
+h2 { font-size: 1.1rem; margin: 0 0 14px; }
+p { margin: 0 0 12px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.lead { color: var(--muted); font-size: 1.08rem; max-width: 760px; margin-bottom: 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.card.wide { grid-column: 1 / -1; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 10px 0 14px; }
+code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code); padding: 0.1em 0.35em; border-radius: 5px; }
+ul { margin: 8px 0 14px; padding-left: 22px; }
+li { margin: 3px 0; }
+.muted { color: var(--muted); }
+.badge { display: inline-block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--muted); margin-left: 8px; vertical-align: 2px; }
+.note { color: var(--muted); font-size: 0.92rem; margin-top: 22px; }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Soty router packages</h1>
+<p class="lead">LAN-релей и LoRa-шлюз для OpenWrt. Пакеты собираются из <a href="https://github.com/slavabars/soty-relay">soty-relay</a>; ниже — подписанный feed и установщик.</p>
+
+<div class="grid">
+<section class="card wide">
+<h2>OpenWrt 24.10 · opkg</h2>
+<p>Установка одной командой:</p>
+<pre>wget -O /tmp/install-soty.sh https://repo.soty.su/install-router.sh
+sh /tmp/install-soty.sh          # релей и панель
+sh /tmp/install-soty.sh --lora   # плюс LoRa-шлюз и панель</pre>
+<p>Или вручную:</p>
+<pre>echo 'src/gz soty https://repo.soty.su/opkg/24.10/aarch64_cortex-a53' &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update
+opkg install dtm_relay luci-app-dtm-relay
+# LoRa: opkg install dtm_lora_gw luci-app-dtm-lora</pre>
+<p>Архитектуры: <code>aarch64_cortex-a53</code>, <code>arm_cortex-a7_neon-vfpv4</code>, <code>mips_24kc</code>, <code>mipsel_24kc</code>, <code>x86_64</code>.</p>
+<p>Пакеты: <code>dtm_relay</code>, <code>luci-app-dtm-relay</code>, <code>dtm_lora_gw</code>, <code>luci-app-dtm-lora</code>. Текущая версия: <strong>{{VERSION}}</strong>.</p>
+<p class="muted">LuCI: <strong>Службы → Релей Soty</strong> и <strong>Службы → Радио Soty</strong>. Для LoRa нужен Heltec V3/V4 и <code>kmod-usb-acm</code>.</p>
+</section>
+
+<section class="card">
+<h2>OpenWrt 25.12 · apk</h2>
+<p>Пока не опубликован. В 25.12 пакетный менеджер — <code>apk</code>, формат <code>.ipk</code> там не ставится; для него нужен отдельный feed. Следите за <a href="https://github.com/slavabars/soty/releases">релизами</a>.</p>
+</section>
+
+<section class="card">
+<h2>Подпись</h2>
+<p>Индекс подписан <code>usign</code>. Отпечаток: <code>{{FINGERPRINT}}</code>.</p>
+<p><a href="/opkg/soty.pub">Публичный ключ</a> · <a href="/opkg/README.txt">README feed</a></p>
+<p class="muted">На Routerich <code>opkg update</code> печатает <code>Signature check passed</code>.</p>
+</section>
+
+<section class="card">
+<h2>Исходники</h2>
+<ul>
+<li><a href="https://github.com/slavabars/soty-relay">soty-relay</a> — релей, шлюз и панели</li>
+<li><a href="https://github.com/slavabars/soty/releases">GitHub Releases</a> — bundle и приложение</li>
+<li><a href="https://soty.su">soty.su</a> — сайт проекта</li>
+</ul>
+</section>
+</div>
+
+<p class="note">Шлюз не хранит plaintext и ключи; конверты идут opaque-байтами. Meshtastic TCP 4403 не пробрасывайте в интернет. Go-бинари занимают около 6 MiB каждый — нужен роутер с 16 MiB+ flash или USB-накопитель.</p>
+<p class="note">English: OpenWrt 24.10 uses opkg (this feed). OpenWrt 25.12 uses apk; its feed is not published yet.</p>
+<footer>Soty · repo.soty.su · сборка {{VERSION}}</footer>
+</main>
+</body>
+</html>

@@ -244,14 +244,14 @@ def main():
     installer = out / "install-router.sh"
     installer.write_text(INSTALLER.format(), encoding="utf-8")
     installer.chmod(0o755)
-    (feed_root / "index.html").write_text(
-        "<!doctype html><meta charset=utf-8><title>Soty router packages</title>"
-        "<h1>Soty router packages</h1><p>OpenWrt 24.10 opkg feed.</p>"
-        "<pre>sh https://repo.soty.su/install-router.sh</pre>"
-        "<p><a href=\"README.txt\">README</a> · "
-        "<a href=\"soty.pub\">signing key</a></p>\n",
-        encoding="utf-8",
+    template = (Path(__file__).with_name("feed-index.html")).read_text(
+        encoding="utf-8"
     )
+    page = (template
+            .replace("{{FINGERPRINT}}", fingerprint)
+            .replace("{{VERSION}}", args.version))
+    (out / "index.html").write_text(page, encoding="utf-8")
+    (feed_root / "index.html").write_text(page, encoding="utf-8")
     print(f"fingerprint {fingerprint}")
     print(f"feed {out}")
 
