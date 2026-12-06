@@ -91,9 +91,11 @@ Build and publish the feed:
 cd host/relay-owrt
 VERSION=X.Y.Z+N ./openwrt/build-feed.py --version X.Y.Z+N \
   --sign-key ../../repo-keys/opkg.key \
-  --public-key ../../repo-keys/opkg.pub --usign usign
+  --public-key ../../repo-keys/opkg.pub --usign /path/to/usign
 cd ../.. && scripts/deploy-repo-feed.sh
 ```
+`usign` ships with OpenWrt (`/usr/bin/usign`); on a Linux build host build it from `github.com/openwrt/usign` and pass the path with `--usign`.
+
 
 The private key lives in `repo-keys/` inside the project, is excluded from Git
 and is never published to GitHub; keep an offline backup. The deploy goes to the

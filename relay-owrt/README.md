@@ -91,9 +91,11 @@ opkg install dtm_relay luci-app-dtm-relay
 cd host/relay-owrt
 VERSION=X.Y.Z+N ./openwrt/build-feed.py --version X.Y.Z+N \
   --sign-key ../../repo-keys/opkg.key \
-  --public-key ../../repo-keys/opkg.pub --usign usign
+  --public-key ../../repo-keys/opkg.pub --usign /path/to/usign
 cd ../.. && scripts/deploy-repo-feed.sh
 ```
+`usign` есть в OpenWrt (`/usr/bin/usign`); на Linux-хосте его можно собрать из `github.com/openwrt/usign` и передать путь через `--usign`.
+
 
 Приватный ключ лежит в `repo-keys/` внутри проекта, исключён из Git и не
 публикуется на GitHub; сделайте резервную копию. Деплой идёт на SFTP-only
