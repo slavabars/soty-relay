@@ -47,7 +47,7 @@ Maintainer: Soty <soty@dcns.ru>
 Architecture: all
 Installed-Size: $(du -sk "$stage/data" | awk '{print $1}')
 Description: LuCI control panel for the Soty LoRa gateway
- USB or Wi-Fi Meshtastic link, Heltec V3/V4 metrics and the relay card.
+ USB or Wi-Fi Meshtastic link, Heltec V3/V4 metrics and relay essentials.
 EOF
 
 cat > "$stage/control/postinst" <<'EOF'

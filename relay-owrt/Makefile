@@ -1,8 +1,9 @@
 VERSION ?= 0.1.0
 GO ?= go
 DIST ?= dist
+USIGN ?= usign
 
-.PHONY: all build test vet ipk luci bundle linux lora-gw lora-gw-ipk lora-gw-check lora-luci lora-luci-check clean
+.PHONY: all build test vet ipk luci bundle feed linux lora-gw lora-gw-ipk lora-gw-check lora-luci lora-luci-check clean
 
 all: vet test build
 
@@ -40,6 +41,11 @@ luci:
 
 bundle:
 	VERSION=$(VERSION) ./openwrt/build-bundle.sh
+
+feed:
+	VERSION=$(VERSION) ./openwrt/build-feed.py --version $(VERSION) \
+		--sign-key $(SOTY_SIGN_KEY) --public-key $(SOTY_SIGN_PUB) \
+		--usign $(USIGN)
 
 linux:
 	VERSION=$(VERSION) ./linux/build-linux-tar.sh

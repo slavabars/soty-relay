@@ -62,6 +62,44 @@ soty://host?addr=ws%3A%2F%2F192.168.1.1%3A3100%2Fws&pk=<ed25519>
 
 Порт слушается на `0.0.0.0`, но рассчитан на локальную сеть; зона `lan` в OpenWrt по умолчанию принимает входящие, отдельное правило нужно только если вы ужесточили firewall. Не пробрасывайте `ws://` в интернет: публичный релей должен быть за `wss://` (nginx), иначе трафик можно читать и подменять на пути, хотя содержимое конвертов всё равно зашифровано.
 
+## Пакетный feed (repo.soty.su)
+
+Для OpenWrt 24.10 пакеты публикуются как подписанный opkg-feed:
+
+```sh
+wget -O /tmp/install-soty.sh https://repo.soty.su/install-router.sh
+sh /tmp/install-soty.sh            # dtm_relay + luci-app-dtm-relay
+sh /tmp/install-soty.sh --lora     # плюс dtm_lora_gw + luci-app-dtm-lora
+```
+
+Или вручную:
+
+```sh
+echo 'src/gz soty https://repo.soty.su/opkg/24.10/aarch64_cortex-a53' \
+  >> /etc/opkg/customfeeds.conf
+opkg update
+opkg install dtm_relay luci-app-dtm-relay
+```
+
+Индекс подписан `usign`; отпечаток ключа `9efdbe2602b02dc0`, публичный ключ —
+`https://repo.soty.su/opkg/soty.pub`. `opkg update` на Routerich проверяет
+подпись (`Signature check passed`).
+
+Сборка и публикация feed:
+
+```sh
+cd host/relay-owrt
+VERSION=X.Y.Z+N ./openwrt/build-feed.py --version X.Y.Z+N \
+  --sign-key ../../repo-keys/opkg.key \
+  --public-key ../../repo-keys/opkg.pub --usign usign
+cd ../.. && scripts/deploy-repo-feed.sh
+```
+
+Приватный ключ лежит в `repo-keys/` внутри проекта, исключён из Git и не
+публикуется на GitHub; сделайте резервную копию. Деплой идёт на SFTP-only
+`repo@soty.su` в `/home/repo/web/repo.soty.su/public_html`. Feed пока только
+для 24.10; для 25.12 нужен apk-формат (отдельная задача).
+
 ## Обычный Linux (systemd)
 
 Тот же релей ставится на Raspberry Pi, NAS, mini-PC, старый ТВ-бокс или тонкий клиент. Релизный ассет `dtm_relay_linux.tar.gz` содержит четыре статических бинаря без зависимостей, установщик и systemd unit:
