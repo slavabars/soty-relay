@@ -99,8 +99,41 @@ cd ../.. && scripts/deploy-repo-feed.sh
 
 Приватный ключ лежит в `repo-keys/` внутри проекта, исключён из Git и не
 публикуется на GitHub; сделайте резервную копию. Деплой идёт на SFTP-only
-`repo@soty.su` в `/home/repo/web/repo.soty.su/public_html`. Feed пока только
-для 24.10; для 25.12 нужен apk-формат (отдельная задача).
+`repo@soty.su` в `/home/repo/web/repo.soty.su/public_html`.
+
+### OpenWrt 25.12 (apk)
+
+Для 25.12 те же пакеты публикуются как apk-feed:
+
+```sh
+wget -O /tmp/install-soty.sh https://repo.soty.su/install-router.sh
+sh /tmp/install-soty.sh          # установщик сам выбирает apk
+sh /tmp/install-soty.sh --lora
+```
+
+Вручную:
+
+```sh
+echo 'https://repo.soty.su/apk/25.12/aarch64_cortex-a53/packages.adb' \
+  >> /etc/apk/repositories.d/customfeeds.list
+wget -O /etc/apk/keys/soty-25.12.pem \
+  https://repo.soty.su/apk/25.12/soty-25.12.pem
+apk update
+apk add dtm_relay luci-app-dtm-relay
+```
+
+Версия apk-пакетов `X.Y.Z-rN` (`1.7.24-r42` для `1.7.24+42`): apk не
+принимает `+` в версии. Индекс `packages.adb` подписан ключом
+`soty-25.12.pem`; хеши пакетов входят в подписанный индекс.
+
+Сборка (нужен SDK 25.12; бинарники уже лежат в `dist/<arch>/`):
+
+```sh
+SDK=/path/to/openwrt-sdk-25.12 VERSION=X.Y.Z+N ./openwrt/build-apk-feed.sh
+```
+
+Скрипт собирает `dtm_relay`, `dtm_lora_gw` и обе noarch-панели для пяти
+архитектур, подписывает индексы и кладёт всё в `dist/feed/apk/25.12/`.
 
 ## Обычный Linux (systemd)
 

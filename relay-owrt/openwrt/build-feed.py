@@ -61,51 +61,7 @@ Public key: https://repo.soty.su/opkg/soty.pub
 Порт Meshtastic 4403 не пробрасывайте в интернет.
 """
 
-INSTALLER = """#!/bin/sh
-# Install the Soty router packages from repo.soty.su.
-#
-#   wget -O /tmp/install-soty.sh https://repo.soty.su/install-router.sh
-#   sh /tmp/install-soty.sh [--lora]
-#
-# Supports OpenWrt 24.10 (opkg). OpenWrt 25.12 uses apk; the feed for it is
-# not published yet.
-set -eu
-
-BASE="${{SOTY_REPO:-https://repo.soty.su}}"
-RELEASE="24.10"
-LORA=0
-[ "${{1:-}}" = "--lora" ] && LORA=1
-
-. /etc/openwrt_release 2>/dev/null || true
-case "${{DISTRIB_RELEASE:-}}" in
-    24.10*) ;;
-    *) echo "This feed supports OpenWrt 24.10, found: ${{DISTRIB_RELEASE:-unknown}}" >&2; exit 1 ;;
-esac
-
-command -v opkg >/dev/null 2>&1 || {{ echo "opkg not found" >&2; exit 1; }}
-arch="$(opkg print-architecture | awk '$1 != "all" && $1 != "noarch" {{ print $1; exit }}')"
-[ -n "$arch" ] || {{ echo "cannot detect the package architecture" >&2; exit 1; }}
-feed="$BASE/opkg/$RELEASE/$arch"
-
-if ! grep -qxF "src/gz soty $feed" /etc/opkg/customfeeds.conf 2>/dev/null; then
-    echo "src/gz soty $feed" >> /etc/opkg/customfeeds.conf
-fi
-
-if command -v uclient-fetch >/dev/null 2>&1; then
-    uclient-fetch -q -O /tmp/soty.pub "$BASE/opkg/soty.pub" || true
-    if command -v opkg-key >/dev/null 2>&1; then
-        opkg-key add /tmp/soty.pub || true
-    fi
-fi
-
-opkg update
-opkg install dtm_relay luci-app-dtm-relay
-if [ "$LORA" = 1 ]; then
-    opkg install dtm_lora_gw luci-app-dtm-lora
-fi
-
-echo "Soty packages installed. LuCI: Services -> Soty relay / Soty radio."
-"""
+INSTALLER = (Path(__file__).with_name("install-router.sh")).read_text(encoding="utf-8")
 
 
 def arches():
@@ -242,14 +198,21 @@ def main():
         README.format(fingerprint=fingerprint), encoding="utf-8"
     )
     installer = out / "install-router.sh"
-    installer.write_text(INSTALLER.format(), encoding="utf-8")
+    installer.write_text(INSTALLER, encoding="utf-8")
     installer.chmod(0o755)
     template = (Path(__file__).with_name("feed-index.html")).read_text(
         encoding="utf-8"
     )
+    app_version = args.version
+    if "+" in app_version:
+        base, build = app_version.split("+", 1)
+        apk_version = f"{base}-r{build}"
+    else:
+        apk_version = app_version
     page = (template
             .replace("{{FINGERPRINT}}", fingerprint)
-            .replace("{{VERSION}}", args.version))
+            .replace("{{VERSION}}", args.version)
+            .replace("{{APK_VERSION}}", apk_version))
     (out / "index.html").write_text(page, encoding="utf-8")
     (feed_root / "index.html").write_text(page, encoding="utf-8")
     print(f"fingerprint {fingerprint}")

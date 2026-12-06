@@ -51,16 +51,29 @@ opkg install dtm_relay luci-app-dtm-relay
 <p class="muted">LuCI: <strong>Службы → Релей Soty</strong> и <strong>Службы → Радио Soty</strong>. Для LoRa нужен Heltec V3/V4 и <code>kmod-usb-acm</code>.</p>
 </section>
 
-<section class="card">
+<section class="card wide">
 <h2>OpenWrt 25.12 · apk</h2>
-<p>Пока не опубликован. В 25.12 пакетный менеджер — <code>apk</code>, формат <code>.ipk</code> там не ставится; для него нужен отдельный feed. Следите за <a href="https://github.com/slavabars/soty/releases">релизами</a>.</p>
+<p>Установка одной командой (тот же установщик сам определяет <code>apk</code>):</p>
+<pre>wget -O /tmp/install-soty.sh https://repo.soty.su/install-router.sh
+sh /tmp/install-soty.sh          # релей и панель
+sh /tmp/install-soty.sh --lora   # плюс LoRa-шлюз и панель</pre>
+<p>Или вручную:</p>
+<pre>echo 'https://repo.soty.su/apk/25.12/aarch64_cortex-a53/packages.adb' \
+  &gt;&gt; /etc/apk/repositories.d/customfeeds.list
+wget -O /etc/apk/keys/soty-25.12.pem \
+  https://repo.soty.su/apk/25.12/soty-25.12.pem
+apk update
+apk add dtm_relay luci-app-dtm-relay
+# LoRa: apk add dtm_lora_gw luci-app-dtm-lora</pre>
+<p>Версия пакетов: <strong>{{APK_VERSION}}</strong> (apk не принимает <code>+</code> в версии; это тот же код, что <code>{{VERSION}}</code> в opkg). Архитектуры те же пять. Индекс подписан ключом <code>soty-25.12.pem</code>; хеши пакетов входят в подписанный индекс.</p>
+<p class="muted">LuCI: <strong>Службы → Релей Soty</strong> и <strong>Службы → Радио Soty</strong>.</p>
 </section>
 
 <section class="card">
 <h2>Подпись</h2>
-<p>Индекс подписан <code>usign</code>. Отпечаток: <code>{{FINGERPRINT}}</code>.</p>
-<p><a href="/opkg/soty.pub">Публичный ключ</a> · <a href="/opkg/README.txt">README feed</a></p>
-<p class="muted">На Routerich <code>opkg update</code> печатает <code>Signature check passed</code>.</p>
+<p><strong>24.10 · opkg:</strong> <code>usign</code>, отпечаток <code>{{FINGERPRINT}}</code> · <a href="/opkg/soty.pub">soty.pub</a></p>
+<p><strong>25.12 · apk:</strong> RSA-ключ <a href="/apk/25.12/soty-25.12.pem">soty-25.12.pem</a>; индекс подписан, хеши пакетов входят в него.</p>
+<p class="muted">На 24.10 <code>opkg update</code> печатает <code>Signature check passed</code>; на 25.12 <code>apk update</code> проверяет подпись индекса.</p>
 </section>
 
 <section class="card">
@@ -74,8 +87,8 @@ opkg install dtm_relay luci-app-dtm-relay
 </div>
 
 <p class="note">Шлюз не хранит plaintext и ключи; конверты идут opaque-байтами. Meshtastic TCP 4403 не пробрасывайте в интернет. Go-бинари занимают около 6 MiB каждый — нужен роутер с 16 MiB+ flash или USB-накопитель.</p>
-<p class="note">English: OpenWrt 24.10 uses opkg (this feed). OpenWrt 25.12 uses apk; its feed is not published yet.</p>
-<footer>Soty · repo.soty.su · сборка {{VERSION}}</footer>
+<p class="note">English: OpenWrt 24.10 uses opkg; OpenWrt 25.12 uses apk. Both feeds are published here; the installer detects the package manager.</p>
+<footer>Soty · repo.soty.su · opkg {{VERSION}} · apk {{APK_VERSION}}</footer>
 </main>
 </body>
 </html>
