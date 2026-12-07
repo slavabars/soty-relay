@@ -61,12 +61,19 @@ func Start(cfg Config) (*Advertiser, error) {
 	if err != nil {
 		return nil, err
 	}
+	wan := defaultRouteInterface()
 	for i := range ifaces {
 		iface := ifaces[i]
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagMulticast == 0 {
 			continue
 		}
-		if !usefulInterface(iface.Name) {
+		if !usefulInterface(iface.Name) || iface.Name == wan {
+			continue
+		}
+		// Only interfaces with an IPv4 address can serve a client: a bridge
+		// parent or a bridged Wi-Fi slave has none and would only duplicate
+		// answers.
+		if len(interfaceIPv4(&iface)) == 0 {
 			continue
 		}
 		conn, err := net.ListenMulticastUDP("udp4", &iface, group)
@@ -138,25 +145,14 @@ func LocalAddresses() []string {
 	if err != nil {
 		return out
 	}
+	wan := defaultRouteInterface()
 	seen := map[string]bool{}
-	for _, iface := range ifaces {
-		if !usefulInterface(iface.Name) {
+	for i := range ifaces {
+		iface := ifaces[i]
+		if !usefulInterface(iface.Name) || iface.Name == wan {
 			continue
 		}
-		addrs, err := iface.Addrs()
-		if err != nil {
-			continue
-		}
-		for _, addr := range addrs {
-			ipnet, ok := addr.(*net.IPNet)
-			if !ok || ipnet.IP.IsLoopback() || ipnet.IP.IsLinkLocalUnicast() {
-				continue
-			}
-			ip := ipnet.IP.To4()
-			if ip == nil {
-				continue
-			}
-			text := ip.String()
+		for _, text := range interfaceIPv4(&iface) {
 			if seen[text] {
 				continue
 			}
@@ -168,6 +164,51 @@ func LocalAddresses() []string {
 		}
 	}
 	return out
+}
+
+// interfaceIPv4 returns the global unicast IPv4 addresses of an interface.
+func interfaceIPv4(iface *net.Interface) []string {
+	addrs, err := iface.Addrs()
+	if err != nil {
+		return nil
+	}
+	out := make([]string, 0, 2)
+	for _, addr := range addrs {
+		ipnet, ok := addr.(*net.IPNet)
+		if !ok || ipnet.IP.IsLoopback() || ipnet.IP.IsLinkLocalUnicast() {
+			continue
+		}
+		if ip := ipnet.IP.To4(); ip != nil {
+			out = append(out, ip.String())
+		}
+	}
+	return out
+}
+
+// defaultRouteInterface names the interface the default route leaves through
+// (the WAN on a router), so the relay never answers multicast from there.
+func defaultRouteInterface() string {
+	conn, err := net.Dial("udp4", "8.8.8.8:53")
+	if err != nil {
+		return ""
+	}
+	defer conn.Close()
+	local, ok := conn.LocalAddr().(*net.UDPAddr)
+	if !ok {
+		return ""
+	}
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return ""
+	}
+	for i := range ifaces {
+		for _, text := range interfaceIPv4(&ifaces[i]) {
+			if text == local.IP.String() {
+				return ifaces[i].Name
+			}
+		}
+	}
+	return ""
 }
 
 // QueriesService reports whether msg is a DNS query (not a response) that asks
@@ -249,14 +290,27 @@ func usefulInterface(name string) bool {
 		strings.HasPrefix(name, "podman"),
 		strings.HasPrefix(name, "veth"),
 		strings.HasPrefix(name, "virbr"),
-		strings.HasPrefix(name, "br-"),
-		strings.HasPrefix(name, "wan"),
 		strings.HasPrefix(name, "pppoe"),
 		strings.HasPrefix(name, "wwan"),
+		strings.HasPrefix(name, "wan"),
 		strings.HasPrefix(name, "tun"),
 		strings.HasPrefix(name, "wg"),
 		name == "lxcbr0":
 		return false
+	}
+	// Docker's bridges are `br-<12 hex>`; the router's LAN bridge is `br-lan`
+	// and must stay discoverable.
+	if strings.HasPrefix(name, "br-") && len(name) == 15 {
+		hexOnly := true
+		for _, r := range name[3:] {
+			if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f')) {
+				hexOnly = false
+				break
+			}
+		}
+		if hexOnly {
+			return false
+		}
 	}
 	return true
 }

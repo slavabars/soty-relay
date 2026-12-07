@@ -70,6 +70,22 @@ func TestAnswerRefusesAnInvalidKey(t *testing.T) {
 	}
 }
 
+func TestUsefulInterfaceKeepsTheLanBridge(t *testing.T) {
+	for _, name := range []string{"br-lan", "wlan0", "eth0", "wlp2s0"} {
+		if !usefulInterface(name) {
+			t.Fatalf("%s must be advertised on", name)
+		}
+	}
+	for _, name := range []string{
+		"wan", "pppoe-wan", "wwan0", "tun0", "wg0", "docker0",
+		"veth12ab", "virbr0", "br-0123456789ab", "lxcbr0",
+	} {
+		if usefulInterface(name) {
+			t.Fatalf("%s must not be advertised on", name)
+		}
+	}
+}
+
 func TestLocalAddressesSkipsLoopback(t *testing.T) {
 	for _, address := range LocalAddresses() {
 		if address == "127.0.0.1" {

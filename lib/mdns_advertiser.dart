@@ -172,13 +172,17 @@ class MdnsAdvertiser {
       !name.startsWith('podman') &&
       !name.startsWith('veth') &&
       !name.startsWith('virbr') &&
-      !name.startsWith('br-') &&
       !name.startsWith('wan') &&
       !name.startsWith('pppoe') &&
       !name.startsWith('wwan') &&
       !name.startsWith('tun') &&
       !name.startsWith('wg') &&
-      name != 'lxcbr0';
+      name != 'lxcbr0' &&
+      !_dockerBridge.hasMatch(name);
+
+  /// Docker names its bridges `br-<12 hex>`; the router's LAN bridge is
+  /// `br-lan` and must stay discoverable.
+  static final RegExp _dockerBridge = RegExp(r'^br-[0-9a-f]{12}$');
 
   int _windowStart = 0;
   int _answers = 0;
