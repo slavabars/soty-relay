@@ -126,7 +126,7 @@ msgid "Start the relay automatically when the router boots."
 msgstr "Запускать релей автоматически при загрузке роутера."
 
 msgid "Listen port"
-msgstr "Порт"
+msgstr "Порт релея"
 
 msgid "WebSocket port for the protocol endpoint /ws on the LAN."
 msgstr "Порт WebSocket для /ws в локальной сети."
