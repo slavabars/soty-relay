@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/slavabars/soty-relay/relay-owrt/internal/identity"
+	"github.com/slavabars/soty-relay/relay-owrt/internal/mdns"
 	"github.com/slavabars/soty-relay/relay-owrt/internal/server"
 	"github.com/slavabars/soty-relay/relay-owrt/internal/store"
 	"github.com/slavabars/soty-relay/relay-owrt/internal/wire"
@@ -129,6 +130,16 @@ func run() error {
 	if err := srv.Start(); err != nil {
 		_ = st.Close()
 		return err
+	}
+	if adv, err := mdns.Start(mdns.Config{
+		Port:     cfg.Port,
+		EdPubKey: id.PubHex(),
+		Version:  version,
+		Path:     "/ws",
+	}); err != nil {
+		logger.Printf("[relay] mdns disabled: %v", err)
+	} else {
+		defer adv.Close()
 	}
 
 	fmt.Printf("Soty router relay · dtm_relay %s\n", version)

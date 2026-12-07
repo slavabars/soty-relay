@@ -6,6 +6,8 @@ import 'package:dtm_host/host_config.dart';
 import 'package:dtm_host/host_db.dart';
 import 'package:dtm_host/host_key.dart';
 import 'package:dtm_host/host_server.dart';
+import 'package:dtm_host/host_version.dart';
+import 'package:dtm_host/mdns_advertiser.dart';
 
 const String _usage = '''
 Usage: dart run dtm_host [options]
@@ -74,6 +76,12 @@ Future<void> main(List<String> args) async {
   stdout.writeln(HostLink.encode(HostEndpoint(addr: announce, edPubKey: pub)));
   stdout.writeln('ctrl-c to stop');
   await server.start();
+  final advertiser = MdnsAdvertiser(
+    port: cli.port,
+    edPubKeyHex: pub,
+    version: hostVersion,
+  );
+  await advertiser.start();
   final completer = Completer<void>();
   _shutdown = ProcessSignal.sigint.watch().listen((_) {
     if (!completer.isCompleted) completer.complete();
@@ -81,6 +89,7 @@ Future<void> main(List<String> args) async {
   await completer.future;
   final shutdown = _shutdown;
   if (shutdown != null) await shutdown.cancel();
+  await advertiser.stop();
   await server.stop();
   db.dispose();
 }
