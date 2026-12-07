@@ -217,8 +217,17 @@ msgstr "Действие выполнено: %s"
 msgid "Settings saved, but a service did not restart: %s"
 msgstr "Настройки сохранены, но служба не перезапустилась: %s"
 
+msgid "Relay settings are on "
+msgstr "Настройки релея — на странице "
+
+msgid "Services → Soty relay"
+msgstr "Службы → Релей Soty"
+
 msgid "Settings saved; the gateway and relay were restarted."
 msgstr "Настройки сохранены; шлюз и релей перезапущены."
+
+msgid "Settings saved; the gateway was restarted."
+msgstr "Настройки сохранены; шлюз перезапущен."
 
 msgid "Soty radio"
 msgstr "Радио Soty"

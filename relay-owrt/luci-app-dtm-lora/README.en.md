@@ -2,7 +2,7 @@
 
 # luci-app-dtm-lora — Soty LoRa gateway panel
 
-`luci-app-dtm-lora` is the noarch LuCI package for `dtm_lora_gw`. It shows the Meshtastic node (Heltec V3/V4) state, frame and byte metrics, USB/Wi-Fi mode, model, firmware, region and preset. The settings form covers the gateway and the LAN relay essentials.
+`luci-app-dtm-lora` is the noarch LuCI package for `dtm_lora_gw`. It shows the Meshtastic node (Heltec V3/V4) state, frame and byte metrics, USB/Wi-Fi mode, model, firmware, region and preset. The settings form covers only the gateway; the relay is configured on its own page.
 
 ## Install
 
@@ -11,7 +11,7 @@ opkg install dtm_lora_gw_<version>-1_<arch>.ipk
 opkg install luci-app-dtm-lora_<version>-1_all.ipk
 ```
 
-Then open **LuCI → Services → Soty radio**. The full relay settings are in `/etc/config/dtm_relay` or in the separate **Soty relay** panel when it is installed; the radio page does not link to it.
+Then open **LuCI → Services → Soty radio**. Relay settings are on the separate **Soty relay** page (or in `/etc/config/dtm_relay`); the radio page links to it and never writes `dtm_relay` or restarts the relay.
 
 ## Settings
 
@@ -30,7 +30,7 @@ Then open **LuCI → Services → Soty radio**. The full relay settings are in `
 | `max_frame` | `4096` | Frame ceiling |
 | `reconnect` | `2s` | Reconnect delay |
 
-The form also saves `dtm_relay.relay.enabled`, `port`, `federation` and `seeds`. The full set is in `/etc/config/dtm_relay` or in the Soty relay panel when it is installed. Save & Apply writes both configs and restarts the gateway and the relay; Save only writes them.
+The radio page writes only `dtm_lora_gw`: Save & Apply stores the config and restarts the gateway, Save only stores it. The relay port, federation and seeds live on the **Soty relay** page, so the same field is never edited from two pages.
 
 ## Heltec V3/V4
 

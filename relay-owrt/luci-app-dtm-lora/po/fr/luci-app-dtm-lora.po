@@ -217,8 +217,17 @@ msgstr "Action du service terminée : %s"
 msgid "Settings saved, but a service did not restart: %s"
 msgstr "Réglages enregistrés, mais un service n’a pas redémarré : %s"
 
+msgid "Relay settings are on "
+msgstr "Les réglages du relais se trouvent dans "
+
+msgid "Services → Soty relay"
+msgstr "Services → Relais Soty"
+
 msgid "Settings saved; the gateway and relay were restarted."
 msgstr "Réglages enregistrés ; la passerelle et le relais ont redémarré."
+
+msgid "Settings saved; the gateway was restarted."
+msgstr "Réglages enregistrés ; la passerelle a été redémarrée."
 
 msgid "Soty radio"
 msgstr "Radio Soty"

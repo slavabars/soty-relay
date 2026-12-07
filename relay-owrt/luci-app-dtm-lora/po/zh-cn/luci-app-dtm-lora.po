@@ -217,8 +217,17 @@ msgstr "服务操作完成：%s"
 msgid "Settings saved, but a service did not restart: %s"
 msgstr "设置已保存，但服务未能重启：%s"
 
+msgid "Relay settings are on "
+msgstr "中继设置在 "
+
+msgid "Services → Soty relay"
+msgstr "服务 → Soty 中继"
+
 msgid "Settings saved; the gateway and relay were restarted."
 msgstr "设置已保存；网关和中继已重启。"
+
+msgid "Settings saved; the gateway was restarted."
+msgstr "设置已保存；网关已重启。"
 
 msgid "Soty radio"
 msgstr "Soty 无线电"

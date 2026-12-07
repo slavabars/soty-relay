@@ -301,11 +301,15 @@ async function overviewWith(status) {
 	await settings.load();
 	const settingsNode = await settings.render();
 	const settingsText = textOf(settingsNode);
-	for (const expected of ['Gateway settings', 'Soty radio', 'Soty relay',
-		'Connection', 'USB', 'Wi-Fi', 'Host', 'Status port', 'Relay port',
-		'Seed addresses']) {
+	for (const expected of ['Gateway settings', 'Soty radio',
+		'Connection', 'USB', 'Wi-Fi', 'Host', 'Status port',
+		'Services → Soty relay']) {
 		assert.ok(settingsText.indexOf(expected) >= 0,
 			'settings is missing "' + expected + '"');
+	}
+	for (const absent of ['Relay port', 'Seed addresses', 'Relay enabled']) {
+		assert.ok(settingsText.indexOf(absent) < 0,
+			'settings must not duplicate the relay page: ' + absent);
 	}
 	assert.ok(!/undefined|NaN/.test(settingsText),
 		'settings leaked an unresolved value: ' + settingsText);
@@ -327,17 +331,15 @@ async function overviewWith(status) {
 	assert.notStrictEqual(option('device')[0].validate('gw', 'ttyACM0'), true);
 	assert.strictEqual(option('reconnect')[0].validate('gw', '250ms'), true);
 	assert.notStrictEqual(option('reconnect')[0].validate('gw', '2'), true);
-	assert.strictEqual(option('seeds')[0].validate('relay', ''), true);
-	assert.strictEqual(option('seeds')[0].validate('relay',
-		'wss://soty.su/soty-ws|' + 'a'.repeat(64)), true);
-	assert.notStrictEqual(option('seeds')[0].validate('relay',
-		'http://soty.su'), true);
+	assert.strictEqual(option('seeds').length, 0);
+	assert.strictEqual(option('port').length, 1);
+	assert.strictEqual(option('port')[0].default, '4403');
 
 	settings.super = () => Promise.resolve();
 	await settings.handleSaveApply(null, '0');
-	assert.deepStrictEqual(runtime.rpcCalls.map((call) => call.args[0]).sort(),
-		['dtm_lora_gw', 'dtm_relay'],
-		'Save & Apply must restart both services');
+	assert.deepStrictEqual(runtime.rpcCalls.map((call) => call.args[0]),
+		['dtm_lora_gw'],
+		'Save & Apply must restart only the gateway');
 	assert.ok(runtime.notifications.some((entry) =>
 		entry[2] === 'info' && /restarted/.test(textOf(entry[1]))),
 		'Save & Apply did not report the restarts');

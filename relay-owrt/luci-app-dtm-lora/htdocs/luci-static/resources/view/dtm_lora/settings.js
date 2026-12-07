@@ -30,20 +30,9 @@ function validateDuration(value) {
 	return /^[0-9]+(ms|s|m|h)$/.test(value) ? true : _('Expected a duration such as 2s');
 }
 
-function validateSeeds(value) {
-	if (!value)
-		return true;
-	var parts = String(value).trim().split(/\s+/);
-	for (var i = 0; i < parts.length; i++) {
-		if (!/^wss?:\/\/[^\s|]+(\|[0-9a-fA-F]{64})?$/.test(parts[i]))
-			return _('Invalid seed: %s').format(parts[i]);
-	}
-	return true;
-}
-
 return view.extend({
 	load: function() {
-		return Promise.all([ uci.load('dtm_lora_gw'), uci.load('dtm_relay') ]);
+		return uci.load('dtm_lora_gw');
 	},
 
 	render: function() {
@@ -132,63 +121,28 @@ return view.extend({
 		};
 
 
-		var relay = new form.Map('dtm_relay', _('Soty relay'),
-			_('The LAN relay and tracker on the same router. The form below covers the essentials; the full set is in /etc/config/dtm_relay.'));
-		var r = relay.section(form.NamedSection, 'relay', 'relay', _('Relay settings'));
-
-		o = r.option(form.Flag, 'enabled', _('Relay enabled'),
-			_('Start the relay automatically when the router boots.'));
-		o.default = '1';
-		o.rmempty = false;
-
-		o = r.option(form.Value, 'port', _('Relay port'),
-			_('WebSocket port for /ws on the LAN.'));
-		o.datatype = 'port';
-		o.default = '3100';
-		o.rmempty = false;
-
-		o = r.option(form.Flag, 'federation', _('Federation'),
-			_('Allow outbound connections to seeded internet relays.'));
-		o.default = '0';
-		o.rmempty = false;
-
-		o = r.option(form.Value, 'seeds', _('Seed addresses'),
-			_('Space-separated ws:// or wss:// URLs, optionally pinned with url|ed25519.'));
-		o.placeholder = 'wss://relay.example/soty-ws|…';
-		o.optional = true;
-		o.rmempty = true;
-		o.depends('federation', '1');
-		o.validate = function(section_id, value) {
-			return validateSeeds(value);
-		};
-
-
-		return Promise.all([lora.render(), relay.render()]).then(function(nodes) {
+		return lora.render().then(function(node) {
 			return E('div', {}, [
-				E('h2', {}, _('Soty radio and relay')),
-				E('p', { 'class': 'cbi-section-descr' },
-					_('Configure the LoRa gateway and the LAN relay in one place.')),
-				E('p', { 'class': 'cbi-section-descr' },
-					_('Save & Apply restarts the gateway and the relay.')),
-				nodes[0],
-				nodes[1]
+				node,
+				E('p', { 'class': 'cbi-section-descr' }, [
+					_('Relay settings are on '),
+					E('a', {
+						'href': L.url('admin', 'services', 'dtm_relay', 'settings')
+					}, _('Services → Soty relay')),
+					'.'
+				])
 			]);
 		});
 	},
 
 	handleSaveApply: function(ev, mode) {
 		return this.super('handleSaveApply', [ev, mode]).then(function() {
-			return Promise.all([
-				callInitAction('dtm_lora_gw', 'restart'),
-				callInitAction('dtm_relay', 'restart')
-			]);
-		}).then(function(results) {
-			for (var i = 0; i < results.length; i++) {
-				if (!results[i] || results[i].result !== true)
-					throw new Error(_('Command failed'));
-			}
+			return callInitAction('dtm_lora_gw', 'restart');
+		}).then(function(result) {
+			if (!result || result.result !== true)
+				throw new Error(_('Command failed'));
 			ui.addNotification(null,
-				E('p', _('Settings saved; the gateway and relay were restarted.')),
+				E('p', _('Settings saved; the gateway was restarted.')),
 				'info');
 		}).catch(function(e) {
 			ui.addNotification(null,
