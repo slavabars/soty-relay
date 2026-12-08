@@ -6,7 +6,9 @@ PKG_RELEASE:=42
 PKG_LICENSE:=AGPL-3.0-or-later
 PKG_MAINTAINER:=Soty <soty@dcns.ru>
 
-DTM_LUCI_RELAY_IPK?=/home/bars/code/message/host/relay-owrt/dist/luci-app-dtm-relay_1.7.24+42-1_all.ipk
+# The build script passes the extracted panel; the default keeps the package
+# Makefile self-contained when it is copied into an SDK.
+DTM_LUCI_RELAY_IPK?=$(CURDIR)/luci-app-dtm-relay.ipk
 
 include $(INCLUDE_DIR)/package.mk
 

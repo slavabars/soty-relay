@@ -6,7 +6,10 @@ PKG_RELEASE:=42
 PKG_LICENSE:=AGPL-3.0-or-later
 PKG_MAINTAINER:=Soty <soty@dcns.ru>
 
-DTM_LORA_BINARY?=/home/bars/code/message/host/relay-owrt/dist/aarch64_cortex-a53/dtm_lora_gw
+# The build script passes absolute paths; the defaults only keep the package
+# Makefile self-contained when it is copied into an SDK.
+DTM_LORA_BINARY?=$(CURDIR)/dtm_lora_gw
+DTM_FILES_DIR?=$(CURDIR)/files
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -55,8 +58,8 @@ endef
 define Package/dtm_lora_gw/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config
 	$(INSTALL_BIN) $(DTM_LORA_BINARY) $(1)/usr/bin/dtm_lora_gw
-	$(INSTALL_BIN) /home/bars/code/message/host/relay-owrt/openwrt/files/dtm_lora_gw.init $(1)/etc/init.d/dtm_lora_gw
-	$(INSTALL_CONF) /home/bars/code/message/host/relay-owrt/openwrt/files/dtm_lora_gw.config $(1)/etc/config/dtm_lora_gw
+	$(INSTALL_BIN) $(DTM_FILES_DIR)/dtm_lora_gw.init $(1)/etc/init.d/dtm_lora_gw
+	$(INSTALL_CONF) $(DTM_FILES_DIR)/dtm_lora_gw.config $(1)/etc/config/dtm_lora_gw
 endef
 
 $(eval $(call BuildPackage,dtm_lora_gw))

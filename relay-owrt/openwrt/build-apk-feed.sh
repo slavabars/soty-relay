@@ -32,6 +32,14 @@ ARCHES="$(awk 'NF && $1 !~ /^#/ { print $1 }' "$ROOT/openwrt/arches.txt")"
 [ -f "$SIGN_KEY" ] || { echo "missing $SIGN_KEY" >&2; exit 1; }
 [ -f "$SIGN_PUB" ] || { echo "missing $SIGN_PUB" >&2; exit 1; }
 
+# A freshly unpacked SDK has no .config, and every `make package/…/compile`
+# then opens menuconfig and waits for a terminal forever. Configure once with
+# the defaults before the first package build.
+if [ ! -f "$SDK/.config" ]; then
+	echo "== $SDK has no .config; running make defconfig"
+	make -C "$SDK" defconfig >/dev/null
+fi
+
 for dir in dtm-relay dtm-lora-gw luci-app-dtm-relay luci-app-dtm-lora; do
 	mkdir -p "$SDK/package/$dir"
 done
@@ -48,10 +56,15 @@ luci_lora_ipk="$ROOT/dist/luci-app-dtm-lora_${VERSION}-1_all.ipk"
 echo "== noarch LuCI panels"
 for pkg in luci-app-dtm-relay luci-app-dtm-lora; do
 	make -C "$SDK" "package/$pkg/clean" >/dev/null 2>&1 || true
+	# The panels depend on dtm_relay/dtm_lora_gw, so a clean SDK also builds
+	# those two here; give them a real binary and files dir as well.
 	make -C "$SDK" "package/$pkg/compile" \
 		PKGARCH=all PKG_VERSION="$PKG_VERSION" PKG_RELEASE="$PKG_RELEASE" \
 		DTM_LUCI_RELAY_IPK="$luci_relay_ipk" \
-		DTM_LUCI_LORA_IPK="$luci_lora_ipk" V=s
+		DTM_LUCI_LORA_IPK="$luci_lora_ipk" \
+		DTM_BINARY="$ROOT/dist/x86_64/dtm_relay" \
+		DTM_LORA_BINARY="$ROOT/dist/x86_64/dtm_lora_gw" \
+		DTM_FILES_DIR="$ROOT/openwrt/files" V=s
 done
 panel_relay="$SDK/bin/packages/x86_64/base/luci-app-dtm-relay-${APK_VERSION}.apk"
 panel_lora="$SDK/bin/packages/x86_64/base/luci-app-dtm-lora-${APK_VERSION}.apk"
@@ -75,10 +88,12 @@ for arch in $ARCHES; do
 	done
 	make -C "$SDK" package/dtm-relay/compile \
 		PKGARCH="$arch" PKG_VERSION="$PKG_VERSION" PKG_RELEASE="$PKG_RELEASE" \
-		DTM_BINARY="$ROOT/dist/$arch/dtm_relay" V=s >/dev/null
+		DTM_BINARY="$ROOT/dist/$arch/dtm_relay" \
+		DTM_FILES_DIR="$ROOT/openwrt/files" V=s >/dev/null
 	make -C "$SDK" package/dtm-lora-gw/compile \
 		PKGARCH="$arch" PKG_VERSION="$PKG_VERSION" PKG_RELEASE="$PKG_RELEASE" \
-		DTM_LORA_BINARY="$ROOT/dist/$arch/dtm_lora_gw" V=s >/dev/null
+		DTM_LORA_BINARY="$ROOT/dist/$arch/dtm_lora_gw" \
+		DTM_FILES_DIR="$ROOT/openwrt/files" V=s >/dev/null
 
 	target="$OUT/apk/25.12/$arch"
 	rm -rf "$target"

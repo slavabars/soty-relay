@@ -6,7 +6,9 @@ PKG_RELEASE:=42
 PKG_LICENSE:=AGPL-3.0-or-later
 PKG_MAINTAINER:=Soty <soty@dcns.ru>
 
-DTM_LUCI_LORA_IPK?=/home/bars/code/message/host/relay-owrt/dist/luci-app-dtm-lora_1.7.24+42-1_all.ipk
+# The build script passes the extracted panel; the default keeps the package
+# Makefile self-contained when it is copied into an SDK.
+DTM_LUCI_LORA_IPK?=$(CURDIR)/luci-app-dtm-lora.ipk
 
 include $(INCLUDE_DIR)/package.mk
 

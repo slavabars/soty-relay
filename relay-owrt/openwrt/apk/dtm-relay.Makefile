@@ -6,7 +6,10 @@ PKG_RELEASE:=42
 PKG_LICENSE:=AGPL-3.0-or-later
 PKG_MAINTAINER:=Soty <soty@dcns.ru>
 
-DTM_BINARY?=/home/bars/code/message/host/relay-owrt/dist/aarch64_cortex-a53/dtm_relay
+# The build script passes absolute paths; the defaults only keep the package
+# Makefile self-contained when it is copied into an SDK.
+DTM_BINARY?=$(CURDIR)/dtm_relay
+DTM_FILES_DIR?=$(CURDIR)/files
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -50,8 +53,8 @@ endef
 define Package/dtm_relay/install
 	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config
 	$(INSTALL_BIN) $(DTM_BINARY) $(1)/usr/bin/dtm_relay
-	$(INSTALL_BIN) /home/bars/code/message/host/relay-owrt/openwrt/files/dtm_relay.init $(1)/etc/init.d/dtm_relay
-	$(INSTALL_CONF) /home/bars/code/message/host/relay-owrt/openwrt/files/dtm_relay.config $(1)/etc/config/dtm_relay
+	$(INSTALL_BIN) $(DTM_FILES_DIR)/dtm_relay.init $(1)/etc/init.d/dtm_relay
+	$(INSTALL_CONF) $(DTM_FILES_DIR)/dtm_relay.config $(1)/etc/config/dtm_relay
 endef
 
 $(eval $(call BuildPackage,dtm_relay))
