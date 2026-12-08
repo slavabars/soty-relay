@@ -36,47 +36,108 @@ class MdnsAdvertiser {
 
   Future<void> start() async {
     if (_socket != null) return;
-    final RawDatagramSocket socket;
+    // LAN discovery is a convenience: a host without mDNS, with another
+    // responder on 5353 or with an exotic link must still run the relay.
     try {
-      socket = await RawDatagramSocket.bind(
+      final socket = await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
         5353,
         reuseAddress: true,
+        reusePort: true,
       );
-    } on SocketException catch (error) {
-      stderr.writeln('mdns unavailable (port 5353): $error');
-      return;
+      _socket = socket;
+      socket.multicastHops = 255;
+      joinGroup(
+        socket,
+        _group,
+        await NetworkInterface.list(
+          type: InternetAddressType.IPv4,
+          includeLoopback: false,
+        ),
+      );
+      _subscription = socket.listen(
+        (event) {
+          if (event != RawSocketEvent.read) return;
+          final queries = <Datagram>[];
+          Datagram? datagram;
+          while ((datagram = socket.receive()) != null) {
+            if (mdnsQueriesService(datagram!.data, service)) {
+              queries.add(datagram);
+            }
+          }
+          if (queries.isNotEmpty && _allowAnswer()) {
+            unawaited(_answer(socket, queries));
+          }
+        },
+        onError: (Object error) {
+          stderr.writeln('mdns listener stopped: $error');
+        },
+      );
+    } catch (error) {
+      stderr.writeln('mdns unavailable: $error');
+      await stop();
     }
-    _socket = socket;
-    socket.multicastHops = 255;
-    try {
-      for (final interface in await NetworkInterface.list(
-        type: InternetAddressType.IPv4,
-        includeLoopback: false,
-      )) {
-        if (!_usefulInterface(interface.name)) continue;
-        try {
-          socket.joinMulticast(_group, interface);
-        } on SocketException {
-          // An interface without multicast support is simply skipped.
-        }
-      }
-    } on SocketException {
-      // No enumerable interfaces (sandboxed host): answer unicast only.
+  }
+
+  /// Joins [group] on every usable link exactly once.
+  ///
+  /// `NetworkInterface.list()` returns one entry per address, so the relay
+  /// host lists its uplink (`ens3`) twice; a second join of the same group on
+  /// the same link answers `EADDRINUSE` as an [OSError], not a
+  /// [SocketException]. Multicast is optional, so no failure escapes here.
+  static void joinGroup(
+    RawDatagramSocket socket,
+    InternetAddress group,
+    Iterable<NetworkInterface> interfaces,
+  ) {
+    final byName = <String, NetworkInterface>{};
+    for (final interface in interfaces) {
+      byName.putIfAbsent(interface.name, () => interface);
     }
-    _subscription = socket.listen((event) {
-      if (event != RawSocketEvent.read) return;
-      final queries = <Datagram>[];
-      Datagram? datagram;
-      while ((datagram = socket.receive()) != null) {
-        if (mdnsQueriesService(datagram!.data, service)) {
-          queries.add(datagram);
-        }
+    for (final name in joinPlan(byName.keys)) {
+      final interface = byName[name];
+      if (interface == null) continue;
+      final local = interface.addresses
+          .any((address) => isLanAddress(address.address));
+      if (!local) continue;
+      try {
+        socket.joinMulticast(group, interface);
+      } catch (error) {
+        stderr.writeln('mdns: $name not joined: $error');
       }
-      if (queries.isNotEmpty && _allowAnswer()) {
-        unawaited(_answer(socket, queries));
-      }
-    });
+    }
+  }
+
+  /// The links worth advertising on, in the order the system reported them.
+  /// A link appears once even when it carries several addresses.
+  static List<String> joinPlan(Iterable<String> names) {
+    final plan = <String>[];
+    for (final name in names) {
+      if (!_usefulInterface(name) || plan.contains(name)) continue;
+      plan.add(name);
+    }
+    return plan;
+  }
+
+  /// Multicast belongs on a LAN, never on an internet uplink: a VPS must not
+  /// announce `_soty._tcp` to its provider's segment.
+  static bool isLanAddress(String address) {
+    final parts = address.split('.');
+    if (parts.length != 4) return false;
+    final octets = <int>[];
+    for (final part in parts) {
+      final value = int.tryParse(part);
+      if (value == null || value < 0 || value > 255) return false;
+      octets.add(value);
+    }
+    final a = octets[0];
+    final b = octets[1];
+    if (a == 10 || a == 127) return true;
+    if (a == 172 && b >= 16 && b <= 31) return true;
+    if (a == 192 && b == 168) return true;
+    if (a == 169 && b == 254) return true;
+    if (a == 100 && b >= 64 && b <= 127) return true;
+    return false;
   }
 
   Future<void> stop() async {
@@ -96,8 +157,9 @@ class MdnsAdvertiser {
     for (final query in queries) {
       try {
         socket.send(answer, query.address, query.port);
-      } on SocketException {
+      } catch (error) {
         // The asker went away; nothing to do.
+        stderr.writeln('mdns: answer to ${query.address.address}: $error');
       }
     }
   }
@@ -155,7 +217,7 @@ class MdnsAdvertiser {
       for (final interface in interfaces) {
         if (!_usefulInterface(interface.name)) continue;
         for (final address in interface.addresses) {
-          if (!address.isLoopback && !address.address.startsWith('169.254.')) {
+          if (isLanAddress(address.address)) {
             seen.add(address.address);
           }
         }
@@ -168,6 +230,7 @@ class MdnsAdvertiser {
 
   /// Container bridges are not the LAN a phone could reach.
   static bool _usefulInterface(String name) =>
+      name != 'lo' &&
       !name.startsWith('docker') &&
       !name.startsWith('podman') &&
       !name.startsWith('veth') &&

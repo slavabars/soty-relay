@@ -81,7 +81,12 @@ Future<void> main(List<String> args) async {
     edPubKeyHex: pub,
     version: hostVersion,
   );
-  await advertiser.start();
+  try {
+    await advertiser.start();
+  } catch (error) {
+    // LAN discovery is optional; the relay itself must always come up.
+    stderr.writeln('mdns disabled: $error');
+  }
   final completer = Completer<void>();
   _shutdown = ProcessSignal.sigint.watch().listen((_) {
     if (!completer.isCompleted) completer.complete();

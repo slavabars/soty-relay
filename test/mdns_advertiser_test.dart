@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dtm_app/core/net/mdns.dart';
@@ -52,6 +53,59 @@ void main() {
       mdnsQueriesService(mdnsQuery('_soty._tcp.local'), '_soty._tcp.local'),
       isTrue,
     );
+  });
+
+  group('interfaces', () {
+    test('a link listed once per address is joined once', () {
+      expect(
+        MdnsAdvertiser.joinPlan(['ens3', 'ens3', 'lo', 'ens3']),
+        ['ens3'],
+      );
+    });
+
+    test('the LAN bridge is used, container bridges are skipped', () {
+      expect(
+        MdnsAdvertiser.joinPlan(
+          ['br-lan', 'br-1a2b3c4d5e6f', 'docker0', 'veth12a', 'eth0'],
+        ),
+        ['br-lan', 'eth0'],
+      );
+    });
+
+    test('only private, link-local and CGNAT addresses are local', () {
+      expect(MdnsAdvertiser.isLanAddress('192.168.1.1'), isTrue);
+      expect(MdnsAdvertiser.isLanAddress('10.20.30.40'), isTrue);
+      expect(MdnsAdvertiser.isLanAddress('172.20.3.4'), isTrue);
+      expect(MdnsAdvertiser.isLanAddress('172.32.3.4'), isFalse);
+      expect(MdnsAdvertiser.isLanAddress('100.100.1.2'), isTrue);
+      expect(MdnsAdvertiser.isLanAddress('169.254.1.2'), isTrue);
+      // A public VPS address must not put multicast on the internet uplink.
+      expect(MdnsAdvertiser.isLanAddress('77.246.145.113'), isFalse);
+      expect(MdnsAdvertiser.isLanAddress('8.8.8.8'), isFalse);
+    });
+
+    test('a repeated link never makes the join throw', () async {
+      final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+      addTearDown(socket.close);
+      final interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+        includeLoopback: false,
+      );
+      if (interfaces.isEmpty) return; // sandboxed host without a link
+
+      // The relay host lists `ens3` twice, once per address; joining the same
+      // group on the same link a second time answers OSError EADDRINUSE.
+      final repeated = <NetworkInterface>[...interfaces, ...interfaces];
+
+      expect(
+        () => MdnsAdvertiser.joinGroup(
+          socket,
+          InternetAddress('224.0.0.251'),
+          repeated,
+        ),
+        returnsNormally,
+      );
+    });
   });
 }
 
