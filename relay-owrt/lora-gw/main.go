@@ -14,6 +14,8 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/slavabars/soty-relay/relay-owrt/internal/mdns"
 )
 
 // version is injected by the release build: -ldflags "-X main.version=X.Y.Z+N".
@@ -23,7 +25,9 @@ const usage = `Usage: dtm_lora_gw [options]
 
 Expose a USB Meshtastic node as a clean TCP Stream API for the Soty LoRa
 transport. The device's console output is filtered out, and only framed
-protobuf messages reach the client. One client at a time.
+protobuf messages reach the client. One client at a time. The gateway also
+advertises _meshtastic._tcp on the LAN, so the Soty app can find a node that
+has no Wi-Fi of its own.
 
 Options:
   --connection <usb|wifi> upstream type (default usb)
@@ -114,6 +118,25 @@ func run(args []string, stdout, stderr io.Writer) error {
 		MaxFrame:     *maxFrame,
 		Reconnect:    *reconnect,
 		Version:      version,
+	}
+
+	// A phone browses _meshtastic._tcp to find a node. A USB-attached Heltec
+	// has no Wi-Fi of its own, so the gateway advertises the service on its
+	// behalf. Best-effort: a router without multicast still serves the TCP
+	// API, and the operator can still type the address by hand.
+	if adv, err := mdns.Start(mdns.Config{
+		Port:     cfg.Port,
+		Version:  version,
+		Service:  mdns.MeshtasticServiceName,
+		Instance: "Soty LoRa gateway." + mdns.MeshtasticServiceName,
+		Host:     "soty-lora.local",
+		TXT:      []string{"gateway=soty"},
+	}); err != nil {
+		logger.Printf("[lora-gw] mdns disabled: %v", err)
+	} else {
+		defer adv.Close()
+		logger.Printf("[lora-gw] mdns %s on port %d",
+			mdns.MeshtasticServiceName, cfg.Port)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

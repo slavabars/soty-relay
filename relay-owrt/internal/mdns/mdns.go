@@ -13,22 +13,57 @@ import (
 	"time"
 )
 
-// Config is what the relay publishes.
+// Config is what the host publishes.
 type Config struct {
 	Port     int
 	EdPubKey string // 32-byte Ed25519 public key, lowercase hex
 	Version  string
 	Path     string
+
+	// Service is the DNS-SD service to answer. Empty keeps the relay service;
+	// the LoRa gateway sets "_meshtastic._tcp.local" so a phone can find it.
+	Service string
+	// Instance overrides the DNS-SD instance name.
+	Instance string
+	// Host overrides the SRV target host name.
+	Host string
+	// TXT adds entries after the standard ones (e.g. "node=...").
+	TXT []string
 }
 
-// ServiceName is the DNS-SD service clients query for.
+// ServiceName is the DNS-SD service relay clients query for.
 const ServiceName = "_soty._tcp.local"
 
+// MeshtasticServiceName is the service a Meshtastic node (or our USB-to-TCP
+// gateway) advertises, which the Soty app browses for LoRa discovery.
+const MeshtasticServiceName = "_meshtastic._tcp.local"
+
 const (
-	instanceName = "Soty relay." + ServiceName
-	hostName     = "soty-relay.local"
-	maxAnswers   = 64
+	defaultInstance = "Soty relay." + ServiceName
+	defaultHostName = "soty-relay.local"
+	maxAnswers      = 64
 )
+
+func (c Config) service() string {
+	if c.Service != "" {
+		return c.Service
+	}
+	return ServiceName
+}
+
+func (c Config) instance() string {
+	if c.Instance != "" {
+		return c.Instance
+	}
+	return "Soty relay." + c.service()
+}
+
+func (c Config) host() string {
+	if c.Host != "" {
+		return c.Host
+	}
+	return defaultHostName
+}
 
 // Advertiser answers mDNS queries on every multicast-capable IPv4 interface.
 type Advertiser struct {
@@ -52,7 +87,9 @@ func Start(cfg Config) (*Advertiser, error) {
 	if cfg.Port <= 0 || cfg.Port > 65535 {
 		return nil, fmt.Errorf("mdns: invalid port %d", cfg.Port)
 	}
-	if len(cfg.EdPubKey) != 64 {
+	// The relay's service carries the pinned Ed25519 key; a Meshtastic node
+	// has no such key, so its service is advertised without one.
+	if cfg.service() == ServiceName && len(cfg.EdPubKey) != 64 {
 		return nil, fmt.Errorf("mdns: invalid ed25519 key")
 	}
 	group := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
@@ -130,7 +167,7 @@ func (a *Advertiser) serve(conn *net.UDPConn) {
 		if err != nil {
 			return
 		}
-		if !QueriesService(buf[:n], ServiceName) || !a.allowAnswer() {
+		if !QueriesService(buf[:n], a.cfg.service()) || !a.allowAnswer() {
 			continue
 		}
 		answer := Answer(a.cfg, LocalAddresses(), 120)
@@ -245,14 +282,21 @@ func QueriesService(msg []byte, service string) bool {
 // Answer builds the DNS-SD response: PTR, SRV, TXT and one A per address.
 func Answer(cfg Config, addresses []string, ttl uint32) []byte {
 	path := cfg.Path
-	if path == "" {
+	if path == "" && cfg.service() == ServiceName {
 		path = "/ws"
 	}
-	txt := encodeTXT([]string{
-		"ed=" + cfg.EdPubKey,
-		"v=" + cfg.Version,
-		"path=" + path,
-	})
+	entries := make([]string, 0, 5+len(cfg.TXT))
+	if cfg.EdPubKey != "" {
+		entries = append(entries, "ed="+cfg.EdPubKey)
+	}
+	if cfg.Version != "" {
+		entries = append(entries, "v="+cfg.Version)
+	}
+	if path != "" {
+		entries = append(entries, "path="+path)
+	}
+	entries = append(entries, cfg.TXT...)
+	txt := encodeTXT(entries)
 	if len(addresses) > 4 {
 		addresses = addresses[:4]
 	}
@@ -260,22 +304,25 @@ func Answer(cfg Config, addresses []string, ttl uint32) []byte {
 	if answers > maxAnswers {
 		return nil
 	}
+	service := cfg.service()
+	instance := cfg.instance()
+	host := cfg.host()
 	msg := make([]byte, 12, 512)
 	msg[2] = 0x84 // authoritative response
 	msg[3] = 0x00
 	binary.BigEndian.PutUint16(msg[4:6], 0)
 	binary.BigEndian.PutUint16(msg[6:8], uint16(answers))
-	msg = appendRecord(msg, ServiceName, 12, ptrData(instanceName), ttl)
+	msg = appendRecord(msg, service, 12, ptrData(instance), ttl)
 	srv := []byte{0, 0, 0, 0, byte(cfg.Port >> 8), byte(cfg.Port)}
-	srv = append(srv, encodeName(hostName)...)
-	msg = appendRecord(msg, instanceName, 33, srv, ttl)
-	msg = appendRecord(msg, instanceName, 16, txt, ttl)
+	srv = append(srv, encodeName(host)...)
+	msg = appendRecord(msg, instance, 33, srv, ttl)
+	msg = appendRecord(msg, instance, 16, txt, ttl)
 	for _, address := range addresses {
 		ip := net.ParseIP(address).To4()
 		if ip == nil {
 			continue
 		}
-		msg = appendRecord(msg, hostName, 1, ip, ttl)
+		msg = appendRecord(msg, host, 1, ip, ttl)
 	}
 	return msg
 }

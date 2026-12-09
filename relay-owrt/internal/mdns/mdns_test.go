@@ -44,6 +44,38 @@ func TestAnswerCarriesPinPortPathAndAddress(t *testing.T) {
 	}
 }
 
+func TestAnswerAdvertisesTheMeshtasticService(t *testing.T) {
+	cfg := Config{
+		Port:     4403,
+		Version:  "1.7.25+43",
+		Service:  MeshtasticServiceName,
+		Instance: "Soty LoRa gateway." + MeshtasticServiceName,
+		Host:     "soty-lora.local",
+		TXT:      []string{"node=2455041584"},
+	}
+	msg := Answer(cfg, []string{"192.168.1.1"}, 120)
+	if len(msg) == 0 {
+		t.Fatal("empty answer")
+	}
+	for _, want := range [][]byte{
+		encodeName(MeshtasticServiceName),
+		[]byte("v=1.7.25+43"),
+		[]byte("node=2455041584"),
+		{192, 168, 1, 1},
+		{0x11, 0x33}, // port 4403 in the SRV record
+	} {
+		if !bytes.Contains(msg, want) {
+			t.Fatalf("answer misses %q", want)
+		}
+	}
+	if bytes.Contains(msg, []byte("ed=")) {
+		t.Fatal("a Meshtastic service must not carry a relay key")
+	}
+	if QueriesService(query(MeshtasticServiceName), MeshtasticServiceName) != true {
+		t.Fatal("the Meshtastic service query is not recognised")
+	}
+}
+
 func TestQueriesServiceAcceptsQueryRejectsResponse(t *testing.T) {
 	q := query(ServiceName)
 	if !QueriesService(q, ServiceName) {
