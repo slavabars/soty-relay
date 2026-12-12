@@ -99,7 +99,7 @@ cd ../.. && scripts/deploy-repo-feed.sh
 
 Приватный ключ лежит в `repo-keys/` внутри проекта, исключён из Git и не
 публикуется на GitHub; сделайте резервную копию. Деплой идёт на SFTP-only
-`repo@soty.su` в `/home/repo/web/repo.soty.su/public_html`.
+`repo@soty.su` в `~/web/repo.soty.su/public_html`.
 
 ### OpenWrt 25.12 (apk)
 
