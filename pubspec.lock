@@ -327,7 +327,7 @@ packages:
       path: "../app-src"
       relative: true
     source: path
-    version: "1.7.25+43"
+    version: "1.7.26+44"
   dylib:
     dependency: transitive
     description:
