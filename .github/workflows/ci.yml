@@ -96,7 +96,7 @@ jobs:
           ./openwrt/verify-bundle.sh "dist/dtm_relay-${VERSION}-ipk.tar.gz"
 
       - name: Upload router packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: router-packages
           path: |
