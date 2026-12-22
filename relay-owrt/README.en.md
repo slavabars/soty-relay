@@ -40,17 +40,43 @@ One package: `openwrt/build-ipk.sh mipsel_24kc` → `dist/dtm_relay_<version>-1_
 
 ## Install
 
+Back up and verify first. Installing on a working router without a downloaded copy of the backup is not acceptable.
+
+```sh
+sysupgrade -b /tmp/soty-backup.tar.gz
+tar -czf /tmp/soty-overlay-backup.tar.gz -C / overlay/upper
+scp root@192.168.1.1:/tmp/soty-backup.tar.gz /tmp/soty-overlay-backup.tar.gz .
+sha256sum /tmp/soty-backup.tar.gz /tmp/soty-overlay-backup.tar.gz
+```
+
+The release `dtm_relay-X.Y.Z+N-ipk.tar.gz` holds five relay `.ipk` files (`aarch64_cortex-a53`, `arm_cortex-a7_neon-vfpv4`, `mips_24kc`, `mipsel_24kc`, `x86_64`), five `dtm_lora_gw` gateway `.ipk` files for the same architectures, two noarch LuCI panels (`luci-app-dtm-relay`, `luci-app-dtm-lora`), `SHA256SUMS` and `README.txt`. Install the package for your router architecture:
+
 ```sh
 tar -xzf dtm_relay-X.Y.Z+N-ipk.tar.gz
 sha256sum -c SHA256SUMS
-opkg install dtm_relay_X.Y.Z+N-1_mipsel_24kc.ipk
+opkg install dtm_relay_X.Y.Z+N-1_aarch64_cortex-a53.ipk
 opkg install luci-app-dtm-relay_X.Y.Z+N-1_all.ipk
+# optional radio gateway for a USB-attached node:
+opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+opkg install luci-app-dtm-lora_X.Y.Z+N-1_all.ipk
+```
+
+On OpenWrt 25.12 the same packages come from the apk feed via `sh install-router.sh` (`--lora` adds the gateway and panel) or manual `apk add`; versions there use `X.Y.Z-rN`.
+
+Basic UCI setup and service enablement:
+
+```sh
 uci set dtm_relay.relay.enabled='1'
 uci set dtm_relay.relay.port='3100'
+uci set dtm_relay.relay.identity='/etc/dtm-relay/identity'
+uci set dtm_relay.relay.retention_days='30'
+uci set dtm_relay.relay.storage='memory'
 uci commit dtm_relay
 /etc/init.d/dtm_relay enable
 /etc/init.d/dtm_relay start
 ```
+
+The full option list is in “UCI options” below; do not change `identity` without moving the file. After installation the key lives in `/etc/dtm-relay/identity` (mode `0600`, directory `0700`). Keep an encrypted copy off the router; on reinstall or rollback restore that same file instead of generating a new one. Losing the key means `IDENTITY CHANGED` for every client that already added the relay; a corrupt file is a startup error, never a reason to generate a new key.
 
 The log and stdout print an invite:
 
@@ -185,7 +211,9 @@ meshtastic --host 192.168.1.1:4403 --info
 logread | grep dtm_lora_gw
 ```
 
-The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is part of the `dtm_relay-X.Y.Z+N-ipk.tar.gz` router bundle together with `dtm_relay`; individual `.ipk` files are not attached to a release. Hardware validation in T-121 remains a separate task.
+The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is part of the `dtm_relay-X.Y.Z+N-ipk.tar.gz` router bundle together with `dtm_relay`; individual `.ipk` files are not attached to a release.
+
+Soty radio carries text only: photos, voice notes and files never go over LoRa. Hardware validation in T-121 passed on real Heltec V4 nodes (EU_868, MediumFast): the “radio only” and “radio plus router relay” scenarios confirmed text delivery, source `lora`, hops 3 and statuses; see “What has been verified” in the root README.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

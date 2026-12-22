@@ -40,17 +40,43 @@ VERSION=X.Y.Z+N ./linux/build-linux-tar.sh
 
 ## Установка
 
+Сначала сделайте и проверьте бекап. Без скачанной копии бекапа установка на рабочий роутер недопустима.
+
+```sh
+sysupgrade -b /tmp/soty-backup.tar.gz
+tar -czf /tmp/soty-overlay-backup.tar.gz -C / overlay/upper
+scp root@192.168.1.1:/tmp/soty-backup.tar.gz /tmp/soty-overlay-backup.tar.gz .
+sha256sum /tmp/soty-backup.tar.gz /tmp/soty-overlay-backup.tar.gz
+```
+
+Релизный `dtm_relay-X.Y.Z+N-ipk.tar.gz` содержит пять `.ipk` релея (`aarch64_cortex-a53`, `arm_cortex-a7_neon-vfpv4`, `mips_24kc`, `mipsel_24kc`, `x86_64`), пять `.ipk` шлюза `dtm_lora_gw` для тех же архитектур, две noarch-панели LuCI (`luci-app-dtm-relay`, `luci-app-dtm-lora`), `SHA256SUMS` и `README.txt`. Установите свой пакет под архитектуру роутера:
+
 ```sh
 tar -xzf dtm_relay-X.Y.Z+N-ipk.tar.gz
 sha256sum -c SHA256SUMS
-opkg install dtm_relay_X.Y.Z+N-1_mipsel_24kc.ipk
+opkg install dtm_relay_X.Y.Z+N-1_aarch64_cortex-a53.ipk
 opkg install luci-app-dtm-relay_X.Y.Z+N-1_all.ipk
+# при необходимости радио на USB-узле:
+opkg install dtm_lora_gw_X.Y.Z+N-1_aarch64_cortex-a53.ipk
+opkg install luci-app-dtm-lora_X.Y.Z+N-1_all.ipk
+```
+
+Для OpenWrt 25.12 те же пакеты ставятся из apk-feed через `sh install-router.sh` (флаг `--lora` добавляет шлюз и панель) или вручную через `apk add`; версии там в формате `X.Y.Z-rN`.
+
+Базовая настройка UCI и включение службы:
+
+```sh
 uci set dtm_relay.relay.enabled='1'
 uci set dtm_relay.relay.port='3100'
+uci set dtm_relay.relay.identity='/etc/dtm-relay/identity'
+uci set dtm_relay.relay.retention_days='30'
+uci set dtm_relay.relay.storage='memory'
 uci commit dtm_relay
 /etc/init.d/dtm_relay enable
 /etc/init.d/dtm_relay start
 ```
+
+Полный список опций — в разделе «Настройки UCI» ниже; менять `identity` без переноса файла нельзя. После установки ключ лежит в `/etc/dtm-relay/identity` (права `0600`, каталог `0700`). Сохраните его зашифрованную копию отдельно от роутера; при переустановке или откате переносите этот же файл обратно, а не создавайте новый. Потеря ключа означает `IDENTITY CHANGED` у всех клиентов, которые уже добавили релей; повреждённый файл — ошибка запуска, а не повод сгенерировать новый ключ.
 
 В логе и на stdout будет приглашение:
 
@@ -184,7 +210,9 @@ meshtastic --host 192.168.1.1:4403 --info
 logread | grep dtm_lora_gw
 ```
 
-Шлюз держит `/dev/ttyACM0`, выкидывает текстовый консольный вывод Meshtastic и переоткрывает устройство после USB-reset. Одновременно обслуживается один клиент — как у самого Meshtastic-узла. Порт 4403 нельзя пробрасывать в интернет: API не аутентифицирован и позволяет менять настройки радио. Пакет входит в router bundle `dtm_relay-X.Y.Z+N-ipk.tar.gz` вместе с `dtm_relay`; отдельные `.ipk` в релиз не прикладываются. Аппаратная проверка T-121 остаётся отдельной.
+Шлюз держит `/dev/ttyACM0`, выкидывает текстовый консольный вывод Meshtastic и переоткрывает устройство после USB-reset. Одновременно обслуживается один клиент — как у самого Meshtastic-узла. Порт 4403 нельзя пробрасывать в интернет: API не аутентифицирован и позволяет менять настройки радио. Пакет входит в router bundle `dtm_relay-X.Y.Z+N-ipk.tar.gz` вместе с `dtm_relay`; отдельные `.ipk` в релиз не прикладываются.
+
+Радио в Soty передаёт только текст: фото, голосовые сообщения и файлы по LoRa не отправляются. Аппаратная проверка T-121 пройдена на реальных Heltec V4 (EU_868, MediumFast): сценарии «только радио» и «радио плюс релей-роутер» подтвердили доставку текста, source `lora`, hops 3 и статусы; смотрите раздел «Что проверено» в корневом README.
 
 | Опция | По умолчанию | Что делает |
 | --- | --- | --- |
