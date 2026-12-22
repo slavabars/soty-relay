@@ -213,7 +213,7 @@ logread | grep dtm_lora_gw
 
 The gateway owns `/dev/ttyACM0`, drops the Meshtastic console text and reopens the device after a USB reset. It serves one client at a time, exactly like the node's own TCP server. Never forward port 4403 to the internet: the API is unauthenticated and can change radio settings. The package is part of the `dtm_relay-X.Y.Z+N-ipk.tar.gz` router bundle together with `dtm_relay`; individual `.ipk` files are not attached to a release.
 
-Soty radio carries text only: photos, voice notes and files never go over LoRa. Hardware validation in T-121 passed on real Heltec V4 nodes (EU_868, MediumFast): the “radio only” and “radio plus router relay” scenarios confirmed text delivery, source `lora`, hops 3 and statuses; see “What has been verified” in the root README.
+Soty radio carries text only: photos, voice notes and files never go over LoRa. Hardware validation in T-121 passed on real Heltec V4 nodes (EU_868, MediumFast): in the “radio only” scenario incoming envelopes were stored with `source=lora` and `hops=3` and the receipt returned over radio; in the “radio plus router relay” scenario delivery used `source=host`, the status merged `lora,host`, relay and both gateway counters grew, and the texts decrypted.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
