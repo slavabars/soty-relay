@@ -133,6 +133,31 @@ func TestGatewayDropsOversizeSerialFrameAndResynchronises(t *testing.T) {
 	}
 }
 
+func TestGatewayDropsOversizeClientFrameAndResynchronises(t *testing.T) {
+	gw, dev := newTestGateway(t)
+	client := dialTestClient(t, gw)
+	waitForClient(t, gw)
+
+	if _, err := client.Write([]byte{frameStart0, frameStart1, 0xFF, 0xFF}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Write([]byte("junk without a marker")); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteFrame(client, []byte("valid"), 4096); err != nil {
+		t.Fatal(err)
+	}
+
+	_ = dev.SetReadDeadline(time.Now().Add(2 * time.Second))
+	got, err := NewFrameReader(dev, 4096).ReadFrame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "valid" {
+		t.Fatalf("serial got %q, want valid", got)
+	}
+}
+
 func TestGatewayServesOneClientAtATime(t *testing.T) {
 	gw, _ := newTestGateway(t)
 	_ = dialTestClient(t, gw)
